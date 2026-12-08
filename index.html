@@ -1,0 +1,2616 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f6f4">
+<meta name="description" content="Дыши Свободно — дневник здоровья, дыхательные тренировки и аналитика. Работает офлайн.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Дыши Свободно">
+<title>Дыши Свободно — BreathFlow</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%230f766e'/%3E%3Cstop offset='1' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M13 32c6-7 12-7 19 0s13 7 19 0' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f2f6f4; --surface:#ffffff; --surface2:#f7faf9; --line:#e2ebe7;
+  --ink:#10211d; --muted:#5f746e; --brand:#0f766e; --brand2:#14b8a6; --sky:#0284c7;
+  --green:#16a34a; --green-soft:#e2f5e8;
+  --yellow:#d97706; --yellow-soft:#fdf1d5;
+  --blue:#2563eb; --blue-soft:#e3edfd;
+  --gray:#94a3b8; --gray-soft:#edf2f0;
+  --danger:#dc2626; --danger-soft:#fde8e8;
+  --shadow:0 6px 24px rgba(16,33,29,.055);
+  --shadow-lg:0 18px 50px rgba(16,33,29,.16);
+  --radius:22px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0b1614; --surface:#12211e; --surface2:#162824; --line:#243834;
+    --ink:#e8f3f0; --muted:#9db5ae; --brand:#2dd4bf; --brand2:#14b8a6; --sky:#38bdf8;
+    --green:#4ade80; --green-soft:#123423;
+    --yellow:#fbbf24; --yellow-soft:#352711;
+    --blue:#60a5fa; --blue-soft:#132844;
+    --gray:#64748b; --gray-soft:#1b2b27;
+    --danger:#f87171; --danger-soft:#3b1717;
+    --shadow:0 6px 24px rgba(0,0,0,.28);
+    --shadow-lg:0 18px 50px rgba(0,0,0,.5);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:#dfe9e4;color:var(--ink);-webkit-font-smoothing:antialiased;
+  min-height:100dvh;
+}
+@media (prefers-color-scheme: dark){ body{background:#050d0b} }
+body.no-scroll{overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{color:var(--brand)}
+h1,h2,h3,p{margin:0}
+img,svg{display:block}
+::selection{background:rgba(20,184,166,.25)}
+
+#app{
+  max-width:440px;margin:0 auto;min-height:100dvh;background:var(--bg);
+  position:relative;display:flex;flex-direction:column;
+  padding-top:var(--safe-t);
+}
+@media (min-width:520px){
+  #app{min-height:calc(100dvh - 32px);margin:16px auto;border-radius:34px;overflow:hidden;
+    box-shadow:0 30px 80px rgba(10,40,33,.18);padding-top:0}
+  .topbar{padding-top:18px}
+}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;
+  padding:14px 16px 10px;
+  background:var(--bg);
+  background:color-mix(in srgb, var(--bg) 84%, transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brandmark{width:38px;height:38px;border-radius:13px;flex:none;box-shadow:0 6px 14px rgba(15,118,110,.28)}
+.brand b{display:block;font-size:16px;letter-spacing:-.2px;line-height:1.1}
+.brand small{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.06em;margin-top:2px}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:6px}
+.icon-btn{
+  width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:var(--muted);
+  background:transparent;transition:background .15s,color .15s;
+}
+.icon-btn:hover,.icon-btn:active{background:var(--surface);color:var(--ink)}
+.avatar{
+  width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--brand),var(--sky));color:#fff;font-weight:700;font-size:15px;
+  box-shadow:0 4px 12px rgba(15,118,110,.25);
+}
+
+/* ---------- layout ---------- */
+.view{flex:1;padding:2px 16px 118px;animation:viewIn .2s ease}
+@keyframes viewIn{from{transform:translateY(6px)}to{transform:none}}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:8px 2px 12px}
+.eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.page-head h1{font-size:25px;letter-spacing:-.7px;margin-top:3px}
+.sub{font-size:13px;color:var(--muted);line-height:1.45;margin-top:4px}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 9px;font-size:13px;font-weight:700;letter-spacing:.02em}
+.section-title span{color:var(--muted);font-weight:500;font-size:12px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.card + .card{margin-top:10px}
+.btn{
+  min-height:46px;padding:0 18px;border-radius:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-weight:650;font-size:14.5px;transition:transform .12s,opacity .15s;white-space:nowrap;
+}
+.btn:active{transform:scale(.975)}
+.btn.primary{background:linear-gradient(135deg,var(--brand),#0b8f7d);color:#fff;box-shadow:0 8px 20px rgba(15,118,110,.24)}
+@media (prefers-color-scheme: dark){.btn.primary{background:linear-gradient(135deg,#0d9488,#0284c7)}}
+.btn.ghost{background:var(--surface2);border:1px solid var(--line);color:var(--ink)}
+.btn.soft{background:var(--surface2);color:var(--ink)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.block{width:100%}
+.btn.small{min-height:38px;font-size:13px;padding:0 13px;border-radius:12px}
+
+/* ---------- segmented ---------- */
+.seg{display:flex;gap:4px;padding:4px;background:var(--surface2);border:1px solid var(--line);border-radius:14px}
+.seg button{flex:1;min-height:34px;border-radius:10px;font-size:13px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+
+/* ---------- calendar ---------- */
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px}
+.month-label{font-weight:700;font-size:15px;text-transform:capitalize;letter-spacing:-.1px}
+.month-label span{color:var(--muted);font-size:11px;font-weight:500;margin-left:4px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-height:66px;border-radius:15px;background:var(--surface);border:1px solid var(--line);
+  transition:transform .12s;overflow:hidden;
+}
+.day:active{transform:scale(.96)}
+.day .dow{font-size:9.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.02em}
+.day .num{font-size:16px;font-weight:650;line-height:1}
+.day .dot{width:6px;height:6px;border-radius:50%;background:var(--gray)}
+.day.today{border-color:transparent;box-shadow:0 0 0 2px var(--brand) inset}
+.day.today .num{color:var(--brand)}
+.day.green{background:var(--green-soft);border-color:transparent}
+.day.green .dot{background:var(--green)}
+.day.yellow{background:var(--yellow-soft);border-color:transparent}
+.day.yellow .dot{background:var(--yellow)}
+.day.blue{background:var(--blue-soft);border-color:transparent}
+.day.blue .dot{background:var(--blue)}
+.day.gray{background:var(--gray-soft);border-color:transparent}
+.day .sess{position:absolute;top:6px;right:6px;width:5px;height:5px;border-radius:50%;background:var(--brand);opacity:.55}
+.month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.month-grid .dow-head{text-align:center;font-size:9.5px;font-weight:600;color:var(--muted);padding:4px 0 6px}
+.month-grid .day{min-height:42px;border-radius:11px;gap:0}
+.month-grid .day .num{font-size:13px}
+.month-grid .day .dot{width:4px;height:4px;margin-top:2px}
+.month-grid .blank{min-height:42px}
+.month-grid .day.today{box-shadow:0 0 0 1.5px var(--brand) inset}
+
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:12px;padding:0 2px}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)}
+.ldot{width:9px;height:9px;border-radius:50%;flex:none}
+.ldot.green{background:var(--green)} .ldot.yellow{background:var(--yellow)}
+.ldot.blue{background:var(--blue)} .ldot.gray{background:var(--gray)}
+
+.demo-banner{
+  display:flex;align-items:center;gap:8px;padding:9px 12px;margin:0 0 10px;border-radius:13px;
+  background:var(--blue-soft);color:var(--blue);font-size:11.5px;font-weight:600;
+}
+.demo-banner span{flex:1}
+.demo-banner button{font-size:11.5px;font-weight:700;text-decoration:underline;color:inherit}
+
+/* ---------- hero ---------- */
+.hero{padding:18px;overflow:hidden;position:relative}
+.hero::after{
+  content:"";position:absolute;width:150px;height:150px;border-radius:50%;right:-60px;top:-70px;
+  background:var(--tone-soft);filter:blur(2px);opacity:.9;z-index:0;
+}
+.hero > *{position:relative;z-index:1}
+.tone-green{--tone:var(--green);--tone-soft:var(--green-soft)}
+.tone-yellow{--tone:var(--yellow);--tone-soft:var(--yellow-soft)}
+.tone-blue{--tone:var(--blue);--tone-soft:var(--blue-soft)}
+.tone-danger{--tone:var(--danger);--tone-soft:var(--danger-soft)}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+  background:var(--tone-soft);color:var(--tone);font-size:11px;font-weight:700;letter-spacing:.02em;
+}
+.pill .pdot{width:6px;height:6px;border-radius:50%;background:var(--tone)}
+.score{font-size:11.5px;font-weight:700;color:var(--muted)}
+.hero h2{font-size:21px;letter-spacing:-.4px;line-height:1.2}
+.hero .sub{margin-top:5px}
+.rec-box{
+  display:flex;align-items:center;gap:11px;margin-top:14px;padding:12px;border-radius:16px;
+  background:var(--surface);border:1px solid var(--line);
+}
+.rec-ico{
+  width:42px;height:42px;border-radius:13px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--brand),var(--sky));color:#fff;
+}
+.rec-info{min-width:0;flex:1}
+.rec-info b{display:block;font-size:14px;line-height:1.25;letter-spacing:-.1px}
+.rec-info small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.hero-actions{display:flex;gap:8px;margin-top:14px}
+.hero-actions .btn{flex:1}
+.reasons{display:flex;flex-wrap:wrap;gap:5px;margin-top:11px}
+.reason{font-size:10.5px;color:var(--muted);background:var(--surface2);border:1px solid var(--line);padding:4px 8px;border-radius:999px}
+
+/* session list */
+.sess-row{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sess-row:last-child{border-bottom:0;padding-bottom:0}
+.sess-row:first-child{padding-top:0}
+.sess-ico{width:36px;height:36px;border-radius:11px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;flex:none}
+.sess-row b{display:block;font-size:13px;line-height:1.3}
+.sess-row small{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+.sess-row .right{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+
+/* ---------- library ---------- */
+.search{position:relative;margin-bottom:10px}
+.search input{
+  width:100%;min-height:46px;border-radius:15px;border:1px solid var(--line);background:var(--surface);
+  padding:0 14px 0 42px;font-size:14px;outline:none;box-shadow:var(--shadow);
+}
+.search input:focus{border-color:var(--brand)}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.filters{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 10px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);font-size:12.5px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:6px;
+  transition:background .15s,color .15s;
+}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip.lvl{min-width:38px;justify-content:center;padding:0 10px}
+.chip-wrap{display:flex;flex-wrap:wrap;gap:6px}
+
+.ex-card{
+  width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:12px;
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  margin-bottom:8px;transition:transform .12s;
+}
+.ex-card:active{transform:scale(.985)}
+.ex-thumb{
+  width:54px;height:54px;border-radius:15px;flex:none;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,#0f766e,#14b8a6);
+}
+.ex-thumb.physio{background:linear-gradient(135deg,#0369a1,#0ea5e9)}
+.ex-thumb.relax{background:linear-gradient(135deg,#6d28d9,#a78bfa)}
+.ex-thumb.game{background:linear-gradient(135deg,#b45309,#f59e0b)}
+.ex-body{min-width:0;flex:1}
+.ex-title{display:block;font-size:14px;font-weight:650;letter-spacing:-.1px;line-height:1.25}
+.ex-meta{display:block;font-size:11px;color:var(--muted);margin-top:3px;line-height:1.35}
+.ex-tags{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.ex-tag{font-size:9.5px;padding:2px 6px;border-radius:6px;background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.chev{color:var(--gray);flex:none;font-size:20px;line-height:1}
+.empty{padding:26px 18px;text-align:center;color:var(--muted);font-size:13px;line-height:1.5}
+
+/* ---------- sheets ---------- */
+.sheet-backdrop{
+  position:fixed;inset:0;z-index:100;background:rgba(6,24,20,.46);
+  display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px);
+  animation:fadeIn .18s ease;
+}
+body.player-open .sheet-backdrop{background:rgba(3,11,9,.78)}
+.sheet{
+  width:100%;max-width:440px;max-height:90dvh;overflow-y:auto;background:var(--bg);
+  border-radius:28px 28px 0 0;padding:8px 16px calc(22px + var(--safe-b));
+  animation:sheetUp .26s cubic-bezier(.2,.9,.3,1);box-shadow:var(--shadow-lg);
+}
+.sheet-grab{width:38px;height:4px;border-radius:2px;background:var(--line);margin:2px auto 12px}
+.sheet-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.sheet-head h2{font-size:21px;letter-spacing:-.4px;line-height:1.2}
+.sheet-head .icon-btn{margin-left:auto;background:var(--surface2);flex:none;width:36px;height:36px;border-radius:12px}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes sheetUp{from{transform:translateY(34px)}to{transform:none}}
+.sheet .card{margin-top:10px}
+.sheet .btn.block{margin-top:12px}
+.meta-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.meta-pill{font-size:11px;padding:5px 9px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);color:var(--muted)}
+.detail-p{font-size:13.5px;line-height:1.55;color:var(--ink);margin-top:12px}
+.detail-list{margin:10px 0 0;padding:0 0 0 18px;font-size:13px;line-height:1.6;color:var(--muted)}
+.detail-list li{margin-bottom:4px}
+.caution{
+  display:flex;gap:9px;padding:11px 12px;border-radius:14px;background:var(--yellow-soft);color:var(--yellow);
+  font-size:12px;line-height:1.45;margin-top:12px;font-weight:550;
+}
+.caution svg{flex:none;margin-top:1px}
+
+/* ---------- diary ---------- */
+.field{margin-top:14px}
+.field:first-child{margin-top:0}
+.field-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:7px}
+.field-head label{font-size:12.5px;font-weight:650}
+.field-head .out{font-size:11.5px;color:var(--muted);font-weight:600}
+.field-note{font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.4}
+input[type=range]{
+  width:100%;height:30px;appearance:none;background:transparent;margin:0;outline:none;
+}
+input[type=range]::-webkit-slider-runnable-track{height:7px;border-radius:4px;background:var(--line)}
+input[type=range]::-moz-range-track{height:7px;border-radius:4px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{
+  appearance:none;width:26px;height:26px;border-radius:50%;background:var(--surface);
+  border:7px solid var(--brand);margin-top:-9.5px;box-shadow:0 2px 8px rgba(0,0,0,.15);
+}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--surface);border:7px solid var(--brand)}
+.mood-row{display:flex;gap:7px}
+.mood-btn{
+  flex:1;height:52px;border-radius:14px;background:var(--surface2);border:1px solid var(--line);
+  font-size:22px;display:grid;place-items:center;filter:grayscale(.55);opacity:.62;transition:all .15s;
+}
+.mood-btn.on{filter:none;opacity:1;background:var(--green-soft);border-color:var(--green);transform:translateY(-1px)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid2 .field{margin-top:0}
+.num-wrap{position:relative}
+.num-wrap input{
+  width:100%;min-height:47px;border-radius:13px;border:1px solid var(--line);background:var(--surface2);
+  padding:0 52px 0 12px;font-size:16px;font-weight:650;outline:none;-moz-appearance:textfield;
+}
+.num-wrap input:focus{border-color:var(--brand);background:var(--surface)}
+.num-wrap .unit{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10.5px;color:var(--muted);font-weight:600}
+textarea{
+  width:100%;min-height:84px;resize:vertical;border-radius:14px;border:1px solid var(--line);
+  background:var(--surface2);padding:11px 12px;font-size:13.5px;line-height:1.5;outline:none;
+}
+textarea:focus{border-color:var(--brand);background:var(--surface)}
+.form-card{margin-top:10px}
+.savebar{
+  position:sticky;bottom:calc(70px + var(--safe-b));z-index:10;
+  margin:8px -16px 0;padding:10px 16px calc(4px + var(--safe-b));
+  background:var(--bg);
+}
+.savebar::before{
+  content:"";position:absolute;left:0;right:0;bottom:100%;height:20px;
+  background:linear-gradient(transparent,var(--bg));pointer-events:none;
+}
+.diary-head-card{display:flex;align-items:center;gap:12px}
+.diary-date{font-size:14px;font-weight:650}
+.diary-status{font-size:11.5px;color:var(--muted);margin-top:2px}
+.chip-wrap .chip{min-height:34px;font-size:12px}
+
+/* ---------- analytics ---------- */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:13px 14px;box-shadow:var(--shadow)}
+.kpi small{display:block;font-size:10.5px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.kpi b{display:block;font-size:22px;letter-spacing:-.6px;margin-top:4px;line-height:1}
+.kpi span{display:block;font-size:10.5px;color:var(--muted);margin-top:5px}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart-label{fill:var(--muted);font-size:9px;font-weight:500}
+.chart-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;padding-left:2px}
+.chart-legend span{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--muted)}
+.chart-legend i{width:8px;height:8px;border-radius:3px;display:inline-block}
+.alert{display:flex;gap:10px;padding:12px;border-radius:15px;background:var(--yellow-soft);margin-bottom:8px;align-items:flex-start}
+.alert.danger{background:var(--danger-soft)}
+.alert.ok{background:var(--green-soft)}
+.alert .ai{flex:none;color:var(--yellow);margin-top:1px}
+.alert.danger .ai{color:var(--danger)} .alert.ok .ai{color:var(--green)}
+.alert b{display:block;font-size:12.5px;line-height:1.35;color:var(--ink)}
+.alert p{font-size:11px;line-height:1.45;color:var(--muted);margin-top:2px}
+.alert .btn{margin-top:7px}
+.trigger-row{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.trigger-row .name{width:88px;font-size:11.5px;color:var(--ink);flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trigger-row .track{flex:1;height:8px;border-radius:4px;background:var(--surface2);overflow:hidden}
+.trigger-row .fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--brand),var(--brand2))}
+.trigger-row .cnt{width:22px;text-align:right;font-size:11px;color:var(--muted);font-weight:650;flex:none}
+.bars{display:flex;align-items:flex-end;gap:6px;height:92px;padding-top:8px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+.bar-col .bar{width:100%;max-width:26px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,var(--brand2),var(--brand));min-height:3px;opacity:.9}
+.bar-col .bar.zero{background:var(--line);opacity:1}
+.bar-col small{font-size:9px;color:var(--muted)}
+.period{display:flex;gap:6px;margin-bottom:10px}
+
+/* ---------- profile ---------- */
+.prof-head{display:flex;align-items:center;gap:13px;padding:6px 2px 14px}
+.avatar-lg{
+  width:62px;height:62px;border-radius:22px;display:grid;place-items:center;color:#fff;font-size:23px;font-weight:700;
+  background:linear-gradient(135deg,var(--brand),var(--sky));box-shadow:0 10px 24px rgba(15,118,110,.25);flex:none;
+}
+.prof-head b{display:block;font-size:18px;letter-spacing:-.3px}
+.prof-head small{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.row{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.row:last-child{border-bottom:0;padding-bottom:0}
+.row:first-child{padding-top:0}
+.row .ri{width:36px;height:36px;border-radius:11px;background:var(--surface2);display:grid;place-items:center;color:var(--brand);flex:none}
+.row b{font-size:13px;font-weight:600;display:block}
+.row small{font-size:11px;color:var(--muted);display:block;margin-top:1px}
+.row .right{margin-left:auto;color:var(--gray);font-size:18px;flex:none}
+.form-row{display:grid;grid-template-columns:1fr 120px;gap:9px}
+.form-row .field{margin-top:0}
+.form-row input{
+  width:100%;min-height:45px;border-radius:13px;border:1px solid var(--line);background:var(--surface2);
+  padding:0 12px;font-size:14px;outline:none;
+}
+.form-row input:focus{border-color:var(--brand);background:var(--surface)}
+.switch{position:relative;width:50px;height:30px;flex:none;margin-left:auto}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.switch .tr{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:background .18s}
+.switch .th{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .18s;z-index:1}
+.switch input:checked + .tr{background:var(--brand)}
+.switch input:checked ~ .th{transform:translateX(20px)}
+.disclaimer{font-size:10.5px;line-height:1.5;color:var(--muted);padding:12px 4px 0;text-align:center}
+
+/* ---------- tabbar ---------- */
+.tabbar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;z-index:40;
+  display:flex;align-items:flex-end;justify-content:space-around;
+  padding:8px 8px calc(7px + var(--safe-b));
+  background:var(--bg);background:color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-top:1px solid var(--line);
+}
+@media (min-width:520px){ .tabbar{border-radius:0 0 34px 34px} }
+.tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;
+  color:var(--muted);font-size:9.5px;font-weight:600;letter-spacing:.01em;border-radius:14px;transition:color .15s;position:relative;
+}
+.tab svg{opacity:.85}
+.tab.on{color:var(--brand)}
+.tab.on svg{opacity:1}
+.tab.main{flex:0 0 74px;margin-top:-26px;gap:1px}
+.tab.main .main-btn{
+  width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,var(--brand),var(--sky));
+  box-shadow:0 10px 24px rgba(15,118,110,.34),0 0 0 6px var(--bg);
+  transition:transform .15s;
+}
+.tab.main:active .main-btn{transform:scale(.94)}
+.tab.main span:last-child{font-size:9.5px;color:var(--brand);margin-top:1px}
+
+/* ---------- player ---------- */
+.player{
+  position:fixed;inset:0;z-index:80;color:#eafaf6;overflow:hidden;
+  background:
+    radial-gradient(80% 60% at 50% 18%, rgba(20,184,166,.22), transparent 70%),
+    radial-gradient(70% 50% at 90% 100%, rgba(14,165,233,.13), transparent 70%),
+    linear-gradient(180deg,#071815,#04100e);
+  display:flex;flex-direction:column;
+}
+.player-inner{width:100%;max-width:440px;margin:0 auto;flex:1;display:flex;flex-direction:column;padding:calc(12px + var(--safe-t)) 20px calc(18px + var(--safe-b))}
+.p-top{display:flex;align-items:center;gap:10px}
+.p-top .p-title{flex:1;min-width:0}
+.p-top .p-title b{display:block;font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-top .p-title small{display:block;font-size:10.5px;color:rgba(234,250,246,.55);margin-top:1px}
+.pbtn{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.07);color:#d9f6ef;flex:none;backdrop-filter:blur(8px)}
+.pbtn:active{background:rgba(255,255,255,.13)}
+.pbtn.off{color:rgba(234,250,246,.35)}
+.p-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;padding:8px 0}
+.ring-wrap{position:relative;width:min(76vw,300px);aspect-ratio:1;margin:6px auto 4px}
+.ring{width:100%;height:100%;transform:rotate(-90deg)}
+.ring-track{fill:none;stroke:rgba(255,255,255,.075);stroke-width:8}
+.ring-progress{fill:none;stroke:#2dd4bf;stroke-width:8;stroke-linecap:round;transition:stroke .5s;filter:drop-shadow(0 0 10px rgba(45,212,191,.35))}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.p-label{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:rgba(234,250,246,.6);font-weight:600}
+.p-count{font-size:64px;font-weight:300;letter-spacing:-3px;line-height:1.05;margin-top:2px;font-variant-numeric:tabular-nums}
+.p-count small{font-size:15px;letter-spacing:0;color:rgba(234,250,246,.45);font-weight:500;margin-left:2px}
+.p-tip{min-height:40px;max-width:300px;text-align:center;font-size:13.5px;line-height:1.45;color:rgba(234,250,246,.78);margin:14px auto 0}
+.p-meta{font-size:11px;color:rgba(234,250,246,.45);margin-top:12px;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.p-progress{width:100%;height:3px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:16px;overflow:hidden}
+.p-progress i{display:block;height:100%;background:linear-gradient(90deg,#2dd4bf,#38bdf8);border-radius:2px;transition:width .25s linear}
+.p-controls{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:14px}
+.round-btn{
+  width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#06211c;
+  background:#2dd4bf;box-shadow:0 10px 30px rgba(45,212,191,.32);transition:transform .12s;
+}
+.round-btn:active{transform:scale(.95)}
+.round-btn.ghost{width:50px;height:50px;background:rgba(255,255,255,.08);color:#d9f6ef;box-shadow:none}
+.p-sos{display:flex;align-items:center;justify-content:center;gap:7px;margin:14px auto 0;font-size:12px;color:rgba(255,170,170,.85);min-height:36px;padding:0 14px;border-radius:999px;background:rgba(220,38,38,.1)}
+.finish{
+  position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:20px;
+  background:rgba(4,14,12,.72);backdrop-filter:blur(10px);
+}
+.finish.show{display:flex}
+.finish-card{
+  width:100%;max-width:380px;background:#0d2420;border:1px solid rgba(255,255,255,.1);
+  border-radius:26px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.5);max-height:88dvh;overflow:auto;
+}
+.finish-card h2{font-size:22px;letter-spacing:-.4px;color:#eafaf6}
+.finish-card p{font-size:12.5px;color:rgba(234,250,246,.6);line-height:1.5;margin-top:5px}
+.finish-stats{display:flex;gap:8px;margin-top:16px}
+.finish-stat{flex:1;background:rgba(255,255,255,.05);border-radius:14px;padding:10px 12px}
+.finish-stat small{display:block;font-size:9.5px;color:rgba(234,250,246,.45);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.finish-stat b{display:block;font-size:18px;margin-top:3px;color:#eafaf6}
+.finish-card .field-head label{color:#eafaf6}
+.finish-card .field-head .out{color:rgba(234,250,246,.55)}
+.mood-pick{display:flex;gap:6px}
+.mood-pick button{flex:1;height:44px;border-radius:12px;background:rgba(255,255,255,.05);font-size:19px;filter:grayscale(.5);opacity:.6}
+.mood-pick button.on{filter:none;opacity:1;background:rgba(45,212,191,.16);box-shadow:0 0 0 1px rgba(45,212,191,.5) inset}
+.finish-card input[type=range]::-webkit-slider-runnable-track{background:rgba(255,255,255,.14)}
+.finish-card input[type=range]::-webkit-slider-thumb{border-color:#2dd4bf;background:#0d2420}
+.finish-card .btn{margin-top:16px}
+
+/* game */
+.game-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0}
+.candle-wrap{position:relative;width:180px;height:240px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;margin-bottom:6px}
+.flame{
+  width:30px;height:48px;border-radius:50% 50% 45% 45% / 62% 62% 38% 38%;
+  background:radial-gradient(ellipse at 50% 70%, #fff7cf 0%, #fbbf24 45%, #f97316 78%, rgba(249,115,22,0) 100%);
+  transform-origin:50% 100%;filter:drop-shadow(0 0 18px rgba(251,191,36,.55));
+  transition:transform .06s linear;margin-bottom:8px;
+}
+.flame.out{opacity:0;transform:scale(.2)}
+.wax{width:46px;height:120px;border-radius:12px 12px 8px 8px;background:linear-gradient(180deg,#f6ead1,#dcccae);box-shadow:inset -6px 0 14px rgba(0,0,0,.12)}
+.wick{width:3px;height:10px;background:#6b4f2a;border-radius:2px;margin-bottom:-2px}
+.game-rounds{display:flex;gap:6px;margin-top:16px}
+.game-rounds i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.15)}
+.game-rounds i.done{background:#2dd4bf}
+.hold-btn{
+  width:100%;max-width:320px;min-height:62px;border-radius:20px;font-size:15px;font-weight:700;color:#06211c;
+  background:linear-gradient(135deg,#2dd4bf,#38bdf8);touch-action:none;user-select:none;-webkit-user-select:none;
+  box-shadow:0 12px 30px rgba(45,212,191,.25);margin-top:10px;
+}
+.hold-btn:active{transform:scale(.985)}
+.game-meter{width:100%;max-width:320px;height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:14px}
+.game-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#fbbf24,#2dd4bf);border-radius:4px}
+.game-tip{font-size:12px;color:rgba(234,250,246,.55);text-align:center;max-width:300px;line-height:1.5}
+
+/* ---------- modal / toast ---------- */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:110;background:rgba(6,24,20,.55);display:flex;align-items:center;justify-content:center;
+  padding:22px;animation:fadeIn .18s;backdrop-filter:blur(3px);
+}
+body.player-open .modal-backdrop{background:rgba(3,11,9,.8)}
+.modal{
+  width:100%;max-width:360px;background:var(--bg);border-radius:24px;padding:20px;box-shadow:var(--shadow-lg);
+  animation:modalIn .22s cubic-bezier(.2,.9,.3,1);max-height:86dvh;overflow:auto;
+}
+@keyframes modalIn{from{transform:scale(.96) translateY(8px)}to{transform:none}}
+.modal h2{font-size:19px;letter-spacing:-.3px;line-height:1.25}
+.modal p{font-size:13px;line-height:1.55;color:var(--muted);margin-top:8px}
+.modal .actions{display:flex;gap:8px;margin-top:18px}
+.modal .actions .btn{flex:1}
+.toast{
+  position:fixed;left:50%;bottom:calc(94px + var(--safe-b));transform:translate(-50%,16px);
+  background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:13px;font-size:12.5px;font-weight:600;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:120;max-width:min(86vw,380px);
+  text-align:center;box-shadow:var(--shadow-lg);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- utils ---------- */
+.muted{color:var(--muted)}
+.mt0{margin-top:0}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+.hr{height:1px;background:var(--line);margin:14px 0}
+.link-btn{font-size:12px;font-weight:650;color:var(--brand);min-height:32px}
+.link-btn.danger{color:var(--danger)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{white-space:pre-wrap;word-break:break-word;font-size:11.5px;line-height:1.55;background:var(--surface2);padding:12px;border-radius:12px;border:1px solid var(--line);margin:10px 0 0}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brandmark" viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+          <stop stop-color="#0f766e"/><stop offset="1" stop-color="#0ea5e9"/>
+        </linearGradient></defs>
+        <rect width="64" height="64" rx="18" fill="url(#bg1)"/>
+        <circle cx="32" cy="32" r="14" fill="none" stroke="#fff" stroke-width="3.5"/>
+        <path d="M14 32c5.5-6.5 11-6.5 18 0s12.5 6.5 18 0" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <b>Дыши Свободно</b>
+        <small>BREATHFLOW</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="bellBtn" aria-label="Напоминания" title="Напоминания">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+          <path d="M10.3 21a2 2 0 0 0 3.4 0"/>
+        </svg>
+      </button>
+      <button class="avatar" id="avatarBtn" aria-label="Профиль">А</button>
+    </div>
+  </header>
+
+  <main class="view" id="view"></main>
+
+  <nav class="tabbar" aria-label="Основная навигация">
+    <button class="tab" data-nav="calendar">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>
+        <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>
+      </svg>
+      <span>Календарь</span>
+    </button>
+    <button class="tab" data-nav="library">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19V5a2 2 0 0 1 2-2h6v18H6a2 2 0 0 1-2-2Z"/>
+        <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>
+        <path d="M8 7h2M8 11h2"/>
+      </svg>
+      <span>Библиотека</span>
+    </button>
+    <button class="tab main" data-nav="breathe" aria-label="Дышать">
+      <span class="main-btn">
+        <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12h3l2-5 3 10 2.5-7 2 4H22"/>
+          <circle cx="12" cy="12" r="10" opacity=".28"/>
+        </svg>
+      </span>
+      <span>Дышать</span>
+    </button>
+    <button class="tab" data-nav="diary">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 4a2 2 0 0 1 2-2h12v20H7a2 2 0 0 1-2-2V4Z"/>
+        <path d="M9 7h6M9 11h6M9 15h4"/>
+      </svg>
+      <span>Дневник</span>
+    </button>
+    <button class="tab" data-nav="analytics">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>
+      </svg>
+      <span>Аналитика</span>
+    </button>
+  </nav>
+</div>
+
+<div id="sheet-root"></div>
+<div id="modal-root"></div>
+<div id="player-root"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+/* ============================================================
+   Дыши Свободно (BreathFlow) — офлайн-прототип
+   Один файл, без внешних зависимостей. Данные — localStorage.
+   ============================================================ */
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad2 = n => String(n).padStart(2, '0');
+const dayKey = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const todayKey = () => dayKey(new Date());
+const MONTHS_NOM = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const DOW = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const DOW_FULL = ['понедельник','вторник','среда','четверг','пятница','суббота','воскресенье'];
+const LS_KEY = 'breathflow.v3';
+
+const fmtDate = k => { const d = parseKey(k); return `${d.getDate()} ${MONTHS_GEN[d.getMonth()]}`; };
+const fmtDateFull = k => { const d = parseKey(k); return `${d.getDate()} ${MONTHS_GEN[d.getMonth()]} ${d.getFullYear()}`; };
+const fmtDur = sec => `${Math.floor(sec / 60)}:${pad2(Math.round(sec % 60))}`;
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+
+function daysBetween(a, b) {
+  return Math.round((parseKey(b) - parseKey(a)) / 86400000);
+}
+function startOfWeek(d) {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+  return x;
+}
+function addDays(d, n) {
+  const x = new Date(d);
+  x.setDate(x.getDate() + n);
+  return x;
+}
+
+/* ---------- icons ---------- */
+function ic(name, size = 20) {
+  const p = {
+    wind: '<path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h14a3 3 0 1 1-3 3"/><path d="M3 16h6"/>',
+    activity: '<path d="M2 12h3l2-5 3 10 2.5-7 2 4H22"/>',
+    moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>',
+    game: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/>',
+    play: '<path d="m7 4 13 8-13 8V4Z"/>',
+    pause: '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
+    skip: '<path d="m5 4 10 8-10 8V4Z"/><path d="M19 5v14"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    sound: '<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+    vibrate: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M2 9v6M22 9v6"/>',
+    chev: '<path d="m9 18 6-6-6-6"/>',
+    bell: '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+    alert: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>',
+    phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2Z"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    download: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/>',
+    upload: '<path d="M12 21V9M7 14l5-5 5 5"/><path d="M4 3h16"/>',
+    share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/>',
+    trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6"/>',
+    doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>',
+    award: '<circle cx="12" cy="8" r="6"/><path d="m8.2 13.3-1.7 8.2 5.5-3 5.5 3-1.7-8.2"/>',
+    pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    flame: '<path d="M12 22c4 0 7-2.7 7-7 0-3-2-5.5-4-7.5-.8 2-2 3-3 3.5.5-3-1-6-3-8-1 5-4 7-4 12 0 4.3 3 7 7 7Z"/>'
+  };
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p[name] || p.info}</svg>`;
+}
+
+/* ---------- catalog ---------- */
+const TYPES = {
+  breath: { label: 'Дыхательные', short: 'дыхание' },
+  physio: { label: 'Физические', short: 'движение' },
+  relax:  { label: 'Релаксация', short: 'релакс' },
+  game:   { label: 'Игровые', short: 'игра' }
+};
+
+const EX = [
+  {
+    id: '478', title: 'Дыхание 4-7-8', type: 'breath', level: 1, minutes: 4,
+    desc: 'Мягкая техника с длинной задержкой и очень длинным выдохом. Помогает снять возбуждение и вернуть контроль над дыханием.',
+    benefit: ['Успокаивает нервную систему', 'Помогает при тревоге и перед сном', 'Тренирует длинный ровный выдох'],
+    caution: 'Если задержка даётся тяжело, сократите её до 4 секунд. При головокружении вернитесь к обычному дыханию.',
+    phases: [
+      { l: 'Вдох', s: 4, tip: 'Вдох через нос, плечи мягко опущены' },
+      { l: 'Задержка', s: 7, tip: 'Без напряжения: остановите дыхание там, где комфортно' },
+      { l: 'Выдох', s: 8, tip: 'Длинный выдох через приоткрытые губы' }
+    ], cycles: 12
+  },
+  {
+    id: 'box', title: 'Квадратное дыхание', type: 'breath', level: 2, minutes: 4,
+    desc: 'Ровный ритм 4-4-4-4 — вдох, задержка, выдох, задержка. Классическая практика для собранности и снижения пульса.',
+    benefit: ['Выравнивает ритм дыхания', 'Снижает пульс и тревогу', 'Помогает сосредоточиться'],
+    caution: 'Не задерживайте дыхание через силу. Начните с 2 секунд на каждую фазу.',
+    phases: [
+      { l: 'Вдох', s: 4, tip: 'Ровный вдох через нос' },
+      { l: 'Задержка', s: 4, tip: 'Пауза без напряжения' },
+      { l: 'Выдох', s: 4, tip: 'Такой же ровный выдох' },
+      { l: 'Пауза', s: 4, tip: 'Отдых перед новым вдохом' }
+    ], cycles: 12
+  },
+  {
+    id: 'diaphragm', title: 'Диафрагмальное дыхание', type: 'breath', level: 1, minutes: 4,
+    desc: 'Дыхание животом — базовая техника для тех, у кого дыхание «зажато» в груди. Живот поднимается на вдохе и опускается на выдохе.',
+    benefit: ['Снижает работу дыхательных мышц', 'Помогает при одышке', 'Улучшает насыщение крови кислородом'],
+    caution: 'Положите руку на живот: двигаться должна она, а не плечи.',
+    phases: [
+      { l: 'Вдох', s: 4, tip: 'Живот поднимается, плечи неподвижны' },
+      { l: 'Пауза', s: 2, tip: 'Короткая мягкая пауза' },
+      { l: 'Выдох', s: 6, tip: 'Живот опускается, выдох длиннее вдоха' }
+    ], cycles: 20
+  },
+  {
+    id: 'coherent', title: 'Когерентное дыхание 5-5', type: 'breath', level: 1, minutes: 5,
+    desc: 'Ровное дыхание с одинаковым вдохом и выдохом по 5 секунд. Простой способ синхронизировать дыхание и сердечный ритм.',
+    benefit: ['Стабилизирует пульс', 'Снижает стресс', 'Подходит для ежедневной практики'],
+    caution: 'Дышите носом, без глубоких форсированных вдохов.',
+    phases: [
+      { l: 'Вдох', s: 5, tip: 'Плавный вдох через нос' },
+      { l: 'Выдох', s: 5, tip: 'Плавный выдох, без паузы' }
+    ], cycles: 30
+  },
+  {
+    id: 'pursed', title: 'Дыхание сквозь сжатые губы', type: 'breath', level: 1, minutes: 3,
+    desc: 'Выдох через губы, сложенные трубочкой. Техника «первой помощи» при одышке: не даёт мелким бронхам спадаться.',
+    benefit: ['Облегчает одышку', 'Удлиняет выдох', 'Помогает при приступе тревоги'],
+    caution: 'Если одышка нарастает в покое — прекратите и свяжитесь с врачом.',
+    phases: [
+      { l: 'Вдох', s: 3, tip: 'Спокойный вдох через нос' },
+      { l: 'Выдох', s: 6, tip: 'Выдох через сжатые губы, как на свечу' }
+    ], cycles: 20
+  },
+  {
+    id: 'morning', title: 'Утренняя разминка', type: 'physio', level: 2, minutes: 5,
+    desc: 'Короткая разминка для грудной клетки и плеч. Помогает «проснуться» дыханию и снять утреннюю скованность.',
+    benefit: ['Раскрывает грудную клетку', 'Улучшает подвижность плеч', 'Готовит к дневной активности'],
+    caution: 'Все движения — в комфортном диапазоне. Не задерживайте дыхание.',
+    phases: [
+      { l: 'Разминка', s: 25, tip: 'Спокойные наклоны головы и вращения плечами' },
+      { l: 'Руки', s: 25, tip: 'Поднимайте и опускайте руки на вдохе и выдохе' },
+      { l: 'Наклоны', s: 25, tip: 'Мягкие наклоны в стороны, дыхание свободное' },
+      { l: 'Шаги', s: 25, tip: 'Ходьба на месте в спокойном темпе' }
+    ], cycles: 3
+  },
+  {
+    id: 'walk', title: 'Ходьба на месте', type: 'physio', level: 2, minutes: 10,
+    desc: 'Интервальная ходьба: 45 секунд движения и 15 секунд отдыха. Дозированная нагрузка для тренировки выносливости.',
+    benefit: ['Тренирует сердце и лёгкие', 'Помогает контролировать одышку', 'Не требует оборудования'],
+    caution: 'Остановитесь, если одышка не проходит за 1–2 минуты отдыха.',
+    phases: [
+      { l: 'Работа', s: 45, tip: 'Шаги в комфортном темпе, дышите носом' },
+      { l: 'Отдых', s: 15, tip: 'Стоя, дыхание спокойное' }
+    ], cycles: 10
+  },
+  {
+    id: 'stretch', title: 'Мягкая растяжка', type: 'physio', level: 1, minutes: 5,
+    desc: 'Растяжка шеи, плеч, боков и спины. Снимает мышечное напряжение, которое часто сопровождает затруднённое дыхание.',
+    benefit: ['Расслабляет мышцы груди и плеч', 'Улучшает осанку', 'Снимает зажимы после рабочего дня'],
+    caution: 'Не тяните до боли. При головокружении сделайте паузу.',
+    phases: [
+      { l: 'Шея', s: 30, tip: 'Медленные наклоны головы в стороны' },
+      { l: 'Плечи', s: 30, tip: 'Круги плечами назад, лопатки сводятся' },
+      { l: 'Бока', s: 30, tip: 'Наклон в сторону с вытянутой рукой' },
+      { l: 'Спина', s: 30, tip: 'Мягкий скруглённый наклон вперёд' },
+      { l: 'Бёдра', s: 30, tip: 'Спокойное вытяжение задней поверхности бедра' }
+    ], cycles: 2
+  },
+  {
+    id: 'strength', title: 'Силовой мини-комплекс', type: 'physio', level: 3, minutes: 10,
+    desc: 'Приседания и отжимания от стены в интервальном режиме. Для тех, кто уже занимается регулярно и чувствует силы.',
+    benefit: ['Укрепляет мышцы ног и рук', 'Повышает общую выносливость', 'Поддерживает бытовую активность'],
+    caution: 'Только в «зелёной» зоне самочувствия. При одышке — пауза и отдых.',
+    phases: [
+      { l: 'Приседания', s: 30, tip: 'Колени мягко, спина прямая, дыхание не задерживайте' },
+      { l: 'Отдых', s: 20, tip: 'Восстановите дыхание' },
+      { l: 'Отжимания', s: 30, tip: 'От стены или стола, локти близко к корпусу' },
+      { l: 'Отдых', s: 20, tip: 'Спокойный вдох и длинный выдох' }
+    ], cycles: 6
+  },
+  {
+    id: 'bodyscan', title: 'Сканирование тела', type: 'relax', level: 1, minutes: 5,
+    desc: 'Медленное путешествие вниманием от стоп до лица. Помогает заметить напряжение и отпустить его вместе с выдохом.',
+    benefit: ['Снимает мышечное напряжение', 'Успокаивает перед сном', 'Учит замечать сигналы тела'],
+    caution: 'Не обязательно чувствовать что-то особенное. Просто наблюдайте.',
+    phases: [
+      { l: 'Стопы', s: 40, tip: 'Почувствуйте опору и температуру стоп' },
+      { l: 'Ноги', s: 40, tip: 'Отпустите мышцы голеней и бёдер' },
+      { l: 'Живот', s: 40, tip: 'Живот мягкий, дыхание свободное' },
+      { l: 'Грудь', s: 40, tip: 'Заметьте, как двигается грудная клетка' },
+      { l: 'Плечи', s: 40, tip: 'Опустите плечи на выдохе' },
+      { l: 'Лицо', s: 40, tip: 'Расслабьте челюсть и лоб' },
+      { l: 'Всё тело', s: 40, tip: 'Почувствуйте тело целиком' },
+      { l: 'Тишина', s: 40, tip: 'Побудьте в тишине, дышите спокойно' }
+    ], cycles: 1
+  },
+  {
+    id: 'pmr', title: 'Прогрессивная релаксация', type: 'relax', level: 2, minutes: 5,
+    desc: 'Напрягаем группу мышц на 5 секунд и отпускаем на 10. Контраст помогает телу быстрее перейти в расслабление.',
+    benefit: ['Снижает тревожное напряжение', 'Улучшает сон', 'Помогает при панических эпизодах'],
+    caution: 'Напрягайтесь умеренно, без боли. Дышите ровно.',
+    phases: [
+      { l: 'Кулаки', s: 30, tip: 'Сожмите кулаки, затем отпустите' },
+      { l: 'Плечи', s: 30, tip: 'Поднимите плечи к ушам и опустите' },
+      { l: 'Лицо', s: 30, tip: 'Наморщите лицо, затем расслабьте' },
+      { l: 'Живот', s: 30, tip: 'Мягко напрягите живот и отпустите' },
+      { l: 'Ноги', s: 30, tip: 'Напрягите стопы и бёдра, затем расслабьте' }
+    ], cycles: 2
+  },
+  {
+    id: 'haven', title: 'Тихая гавань', type: 'relax', level: 1, minutes: 6,
+    desc: 'Визуализация безопасного места с медленным дыханием. Хорошо работает при тревоге и бессоннице.',
+    benefit: ['Снижает тревогу', 'Помогает отвлечься от симптомов', 'Настраивает на сон'],
+    caution: 'Если образ неприятен, выберите другое место или просто следите за дыханием.',
+    phases: [
+      { l: 'Место', s: 45, tip: 'Представьте место, где вам спокойно' },
+      { l: 'Звуки', s: 45, tip: 'Какие звуки там есть?' },
+      { l: 'Тепло', s: 45, tip: 'Почувствуйте тепло и опору' },
+      { l: 'Дыхание', s: 45, tip: 'Дышите медленно и ровно' },
+      { l: 'Покой', s: 45, tip: 'Побудьте в этом состоянии' },
+      { l: 'Возвращение', s: 45, tip: 'Мягко вернитесь в комнату' }
+    ], cycles: 2
+  },
+  {
+    id: 'evening', title: 'Дыхание перед сном', type: 'breath', level: 1, minutes: 3,
+    desc: 'Короткая практика в постели: вдох 4, пауза 2, выдох 6. Помогает быстрее заснуть и реже просыпаться.',
+    benefit: ['Замедляет дыхание', 'Снижает ночную тревогу', 'Готовит ко сну'],
+    caution: 'Если не спится больше 20 минут, встаньте и займитесь спокойным делом.',
+    phases: [
+      { l: 'Вдох', s: 4, tip: 'Вдох через нос, без усилия' },
+      { l: 'Пауза', s: 2, tip: 'Мягкая остановка' },
+      { l: 'Выдох', s: 6, tip: 'Долгий выдох, будто задуваете свечу' }
+    ], cycles: 15
+  },
+  {
+    id: 'candle', title: 'Игра «Свеча»', type: 'game', level: 1, minutes: 2,
+    desc: 'Задуйте три свечи длинным ровным выдохом. Игра тренирует главный навык при одышке — удлинённый выдох без напряжения.',
+    benefit: ['Тренирует длинный выдох', 'Отвлекает от тревоги', 'Подходит для всей семьи'],
+    caution: 'Не надувайте щёки и не выдыхайте до головокружения. Между свечами — отдых.',
+    phases: [{ l: 'Выдох', s: 4, tip: 'Держите палец на кнопке и выдыхайте ровно' }], cycles: 3, game: true
+  }
+];
+
+/* ---------- state ---------- */
+const ui = {
+  view: 'calendar', calMode: 'week', calAnchor: new Date(),
+  libType: 'all', libLevel: 0, libQuery: '',
+  range: 7, diaryDate: todayKey(),
+  player: null, raf: 0, lastTs: 0, game: null,
+  lastNotified: null
+};
+
+function defaultDB() {
+  return {
+    profile: { name: 'Анна', pef: 480 },
+    diary: {}, sessions: [], restDays: {}, plan: {},
+    settings: { reminders: true, time: '09:00', tts: true, vib: true },
+    demo: false, seeded: false
+  };
+}
+
+let db = (() => {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      return Object.assign(defaultDB(), p, {
+        profile: Object.assign(defaultDB().profile, p.profile || {}),
+        settings: Object.assign(defaultDB().settings, p.settings || {})
+      });
+    }
+  } catch (e) { /* приватный режим — работаем в памяти */ }
+  return null;
+})();
+
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(db)); } catch (e) {}
+}
+
+/* ---------- demo data ---------- */
+function seedDemo() {
+  db = db || defaultDB();
+  const pb = db.profile.pef;
+  const cycle = ['478', 'walk', 'diaphragm', 'bodyscan', 'box', 'stretch'];
+  for (let i = 20; i >= 0; i--) {
+    if (i === 6 || i === 13) continue;
+    const d = addDays(new Date(), -i);
+    const k = dayKey(d);
+    const wave = Math.sin((20 - i) / 3.1);
+    let pef = Math.round(438 + 26 * wave);
+    let borg = 2 + Math.round(Math.abs(wave) * 2);
+    let spo2 = 96 + (i % 3 === 0 ? 1 : 0);
+    let sleep = 7 + (i % 4 === 0 ? 1 : i % 5 === 0 ? -1 : 0);
+    const symptoms = [];
+    if (i % 6 === 0) symptoms.push('Кашель');
+    if (i % 7 === 2) symptoms.push('Хрипы');
+    if (i % 9 === 4) symptoms.push('Ночные пробуждения');
+    const triggers = [];
+    if (i % 5 === 0) triggers.push('Холод');
+    if (i % 8 === 3) triggers.push('Пыль');
+    if (i === 11) triggers.push('Стресс');
+    if (i === 4) { pef = 402; borg = 4; symptoms.push('Одышка в покое'); triggers.push('Нагрузка'); }
+    if (i === 2) spo2 = 93;
+    if (i === 9) db.restDays[k] = true;
+    if (i === 0) {
+      db.diary[k] = {
+        borg: 5, mood: 3, sleep: 7, pef: 372, spo2: 95, pulse: 82, rescue: 1,
+        symptoms: ['Хрипы'], meds: ['Базовый ингалятор'], triggers: ['Холод'],
+        note: 'Сегодня дышалось тяжелее обычного, особенно на улице.',
+        ts: Date.now() - 3600e3
+      };
+      continue;
+    }
+    db.diary[k] = {
+      borg, mood: 3 + (i % 2), sleep, pef, spo2, pulse: 70 + (i % 12), rescue: i === 2 ? 2 : 0,
+      symptoms, meds: ['Базовый ингалятор'], triggers,
+      note: i === 11 ? 'Много работы, чувствовалась тревога.' : '',
+      ts: d.getTime() + 9 * 3600e3
+    };
+    if ([1, 2, 4, 5, 7, 10, 12, 15, 18, 20].includes(i)) {
+      const ex = EX.find(e => e.id === cycle[i % cycle.length]) || EX[0];
+      db.sessions.push({
+        id: uid(), exerciseId: ex.id, date: k, ts: d.getTime() + 10 * 3600e3,
+        duration: ex.minutes * 60, rpe: 3 + (i % 3), mood: 3 + (i % 2)
+      });
+    }
+  }
+  db.demo = true;
+  db.seeded = true;
+}
+
+if (!db) {
+  db = defaultDB();
+  seedDemo();
+  save();
+}
+
+/* ---------- status / recommendations ---------- */
+function sessionsOn(k) { return db.sessions.filter(s => s.date === k); }
+function hasSession(k) { return sessionsOn(k).length > 0; }
+
+function statusOf(k) {
+  if (db.restDays[k]) return 'blue';
+  const e = db.diary[k];
+  const pb = db.profile.pef || 480;
+  if (!e) return hasSession(k) ? 'green' : 'gray';
+  const pct = e.pef ? e.pef / pb * 100 : null;
+  const bad = (e.spo2 && e.spo2 < 92) || (pct && pct < 50) ||
+    (e.symptoms || []).includes('Боль в груди') || (e.symptoms || []).includes('Температура');
+  if (bad) return 'yellow';
+  if ((pct && pct < 80) || (e.symptoms || []).some(s => s !== 'Усталость') || (e.borg ?? 0) >= 5) return 'yellow';
+  return 'green';
+}
+const STATUS_LABEL = { green: 'Хороший день', yellow: 'Нужен щадящий режим', blue: 'Плановый отдых', gray: 'Нет данных' };
+const LEVEL_LABEL = { 1: 'мягкий', 2: 'средний', 3: 'продвинутый' };
+
+function assess(e) {
+  const pb = db.profile.pef || 480;
+  const pct = e && e.pef ? e.pef / pb * 100 : null;
+  const flags = [];
+  if (e) {
+    if (e.spo2 && e.spo2 < 92) flags.push('сатурация ниже 92%');
+    if (pct && pct < 60) flags.push('пикфлоу ниже 60% от личного лучшего');
+    if ((e.rescue || 0) >= 3) flags.push('спасательный ингалятор 3+ раза за сутки');
+    if ((e.symptoms || []).includes('Боль в груди')) flags.push('боль в груди');
+    if ((e.symptoms || []).includes('Температура')) flags.push('температура');
+  }
+  if (flags.length) return { blocked: true, reasons: flags, score: 0, tier: 'rest', pct };
+  let score = 100;
+  if (pct != null) score -= Math.max(0, 85 - pct) * 2.2;
+  if (e && e.borg != null) score -= e.borg * 4;
+  if (e && e.spo2 && e.spo2 < 96) score -= (96 - e.spo2) * 5;
+  if (e && e.sleep && e.sleep < 7) score -= (7 - e.sleep) * 5;
+  if (e && e.symptoms) score -= e.symptoms.length * 6;
+  score = clamp(Math.round(score), 5, 100);
+  const tier = score >= 78 ? 'normal' : score >= 58 ? 'moderate' : score >= 38 ? 'gentle' : 'rest';
+  return { blocked: false, score, tier, reasons: [], pct };
+}
+
+function pickExercise(tier, e) {
+  const maxLevel = tier === 'normal' ? 3 : tier === 'moderate' ? 2 : 1;
+  const types = tier === 'normal' ? ['physio', 'breath', 'game', 'relax']
+    : tier === 'moderate' ? ['breath', 'physio', 'relax']
+    : ['breath', 'relax'];
+  if (e && ((e.borg ?? 0) >= 6 || (e.pef && e.pef < (db.profile.pef || 480) * 0.7))) {
+    return EX.find(x => x.id === 'pursed') || EX[0];
+  }
+  const hour = new Date().getHours();
+  let pool = EX.filter(x => x.level <= maxLevel && types.includes(x.type) && !x.game);
+  if (tier === 'normal' && hour >= 10 && hour < 18) {
+    const withGame = EX.filter(x => x.level <= maxLevel && (types.includes(x.type)));
+    pool = withGame;
+  }
+  const recent = db.sessions[db.sessions.length - 1]?.exerciseId;
+  const prefer = tier === 'gentle' || tier === 'rest'
+    ? ['breath', 'relax']
+    : hour < 11 ? ['physio', 'breath', 'relax'] : hour >= 19 ? ['relax', 'breath', 'physio'] : ['breath', 'physio', 'relax', 'game'];
+  for (const type of prefer) {
+    const cand = pool.filter(x => x.type === type && x.id !== recent);
+    if (cand.length) return cand[new Date().getDate() % cand.length];
+  }
+  return pool.find(x => x.id !== recent) || pool[0] || EX[0];
+}
+
+function getRecommendation() {
+  const t = todayKey();
+  const today = db.diary[t];
+  const keys = Object.keys(db.diary).filter(k => k <= t).sort();
+  const latestK = keys[keys.length - 1];
+  const src = today ? { k: t, e: today, today: true } : latestK ? { k: latestK, e: db.diary[latestK], today: false } : null;
+
+  if (!src) {
+    const ex = EX.find(x => x.id === '478');
+    return {
+      noData: true, blocked: false, tier: 'gentle', score: null, exercise: ex,
+      reasons: ['Нет чек-ина за сегодня'], srcDate: null, stale: false
+    };
+  }
+  const a = assess(src.e);
+  const stale = daysBetween(src.k, t) > 2;
+  const ex = a.blocked ? null : pickExercise(a.tier, src.e);
+  const reasons = [];
+  if (a.pct != null) reasons.push(`PEF ${Math.round(a.pct)}% от лучшего`);
+  if (src.e.borg != null) reasons.push(`одышка ${src.e.borg}/10`);
+  if ((src.e.symptoms || []).length) reasons.push(src.e.symptoms.join(', ').toLowerCase());
+  if (src.e.spo2) reasons.push(`SpO₂ ${src.e.spo2}%`);
+  if (!src.today) reasons.push(`чек-ин от ${fmtDate(src.k)}`);
+  return { ...a, noData: false, exercise: ex, reasons, srcDate: src.k, stale };
+}
+
+/* ---------- calendar ---------- */
+function renderCalendar() {
+  const { calMode, calAnchor } = ui;
+  const rec = getRecommendation();
+  const t = todayKey();
+  const tone = rec.blocked ? 'danger' : rec.tier === 'normal' ? 'green' : rec.tier === 'moderate' ? 'blue' : rec.tier === 'rest' ? 'blue' : 'yellow';
+
+  const title = rec.blocked ? 'Тренировки на паузе'
+    : rec.noData ? 'Начните с короткого чек-ина'
+    : rec.tier === 'normal' ? 'Хороший день для нагрузки'
+    : rec.tier === 'moderate' ? 'Умеренная нагрузка'
+    : rec.tier === 'gentle' ? 'Мягкая сессия'
+    : 'Только дыхание и отдых';
+
+  const text = rec.blocked
+    ? `Есть признаки, при которых тренировка может навредить: ${rec.reasons.join(', ')}. Отдохните и свяжитесь с врачом.`
+    : rec.noData
+    ? 'Заполните дневник — и приложение подберёт занятие под самочувствие. Пока предлагаем спокойное дыхание.'
+    : rec.tier === 'normal' ? 'Показатели в норме. Можно заниматься в обычном режиме.'
+    : rec.tier === 'moderate' ? 'Есть лёгкие симптомы. Снизим нагрузку и удлиним выдох.'
+    : rec.tier === 'gentle' ? 'Организму нужен щадящий режим. Короткая дыхательная сессия — лучший выбор.'
+    : 'Сегодня только спокойное дыхание и отдых.';
+
+  let calHtml = '';
+  if (calMode === 'week') {
+    const ws = startOfWeek(calAnchor);
+    calHtml = `<div class="week">${Array.from({ length: 7 }, (_, i) => {
+      const d = addDays(ws, i), k = dayKey(d), st = statusOf(k);
+      return `<button class="day ${st} ${k === t ? 'today' : ''}" data-day="${k}" aria-label="${DOW[i]}, ${d.getDate()} ${MONTHS_GEN[d.getMonth()]}, ${STATUS_LABEL[st]}">
+        <span class="dow">${DOW[i]}</span><span class="num">${d.getDate()}</span>
+        <span class="dot"></span>${hasSession(k) ? '<span class="sess"></span>' : ''}
+      </button>`;
+    }).join('')}</div>`;
+  } else {
+    const first = new Date(calAnchor.getFullYear(), calAnchor.getMonth(), 1);
+    const offset = (first.getDay() + 6) % 7;
+    const dim = new Date(calAnchor.getFullYear(), calAnchor.getMonth() + 1, 0).getDate();
+    let cells = DOW.map(d => `<div class="dow-head">${d}</div>`).join('');
+    for (let i = 0; i < offset; i++) cells += '<div class="blank"></div>';
+    for (let d = 1; d <= dim; d++) {
+      const k = dayKey(new Date(calAnchor.getFullYear(), calAnchor.getMonth(), d));
+      const st = statusOf(k);
+      cells += `<button class="day ${st} ${k === t ? 'today' : ''}" data-day="${k}" aria-label="${d} ${MONTHS_GEN[calAnchor.getMonth()]}, ${STATUS_LABEL[st]}">
+        <span class="num">${d}</span><span class="dot"></span>${hasSession(k) ? '<span class="sess"></span>' : ''}
+      </button>`;
+    }
+    calHtml = `<div class="month-grid">${cells}</div>`;
+  }
+
+  const recent = db.sessions.slice().sort((a, b) => b.ts - a.ts).slice(0, 3);
+  const recentHtml = recent.length ? recent.map(s => {
+    const ex = EX.find(e => e.id === s.exerciseId);
+    return `<div class="sess-row">
+      <div class="sess-ico">${ic('check', 17)}</div>
+      <div><b>${esc(ex ? ex.title : 'Тренировка')}</b><small>${fmtDate(s.date)} · ${Math.round((s.duration || 0) / 60)} мин · RPE ${s.rpe || '—'}</small></div>
+      <span class="right">${s.mood ? '🙂'.repeat(1) : ''}</span>
+    </div>`;
+  }).join('') : '<div class="empty">Пока нет тренировок. Начните с короткой сессии.</div>';
+
+  const heroActions = rec.blocked
+    ? `<a class="btn primary" href="#diary" data-nav="diary">Открыть дневник</a><a class="btn ghost" href="tel:103">103 · скорая</a>`
+    : rec.noData
+    ? `<button class="btn primary" data-act="go-checkin">Заполнить чек-ин</button><button class="btn ghost" data-start="478">Подышать 4 мин</button>`
+    : `<button class="btn primary" data-start="${rec.exercise.id}">Начать · ${rec.exercise.minutes} мин</button><button class="btn ghost" data-nav="library">Другой вариант</button>`;
+
+  $('#view').innerHTML = `
+    <div class="page-head">
+      <div><div class="eyebrow">Ваш ритм</div><h1>Календарь</h1></div>
+      <button class="chip" data-today>Сегодня</button>
+    </div>
+    ${db.demo ? `<div class="demo-banner">${ic('info', 15)}<span>Демо-режим: данные для примера</span><button data-act="clear-demo">Очистить</button></div>` : ''}
+
+    <div class="seg">
+      <button class="${calMode === 'week' ? 'on' : ''}" data-calmode="week">Неделя</button>
+      <button class="${calMode === 'month' ? 'on' : ''}" data-calmode="month">Месяц</button>
+    </div>
+
+    <div class="cal-nav">
+      <button class="icon-btn" data-cal="-1" aria-label="Назад">‹</button>
+      <div class="month-label">${MONTHS_NOM[calAnchor.getMonth()].toLowerCase()} ${calAnchor.getFullYear()}</div>
+      <button class="icon-btn" data-cal="1" aria-label="Вперёд">›</button>
+    </div>
+    ${calHtml}
+    <div class="legend">
+      <div class="legend-item"><span class="ldot green"></span>Всё в норме</div>
+      <div class="legend-item"><span class="ldot yellow"></span>Щадящий режим</div>
+      <div class="legend-item"><span class="ldot blue"></span>Плановый отдых</div>
+      <div class="legend-item"><span class="ldot gray"></span>Нет чек-ина</div>
+    </div>
+
+    <section class="card hero tone-${tone}" style="margin-top:16px">
+      <div class="hero-top">
+        <span class="pill"><span class="pdot"></span>${rec.noData ? 'Нет чек-ина' : rec.blocked ? 'Внимание' : 'Рекомендация'}</span>
+        ${rec.score != null ? `<span class="score">Готовность ${rec.score}/100</span>` : ''}
+      </div>
+      <h2>${title}</h2>
+      <p class="sub">${text}</p>
+      ${rec.exercise ? `<div class="rec-box">
+        <div class="rec-ico">${ic(rec.exercise.type === 'relax' ? 'moon' : rec.exercise.type === 'physio' ? 'activity' : rec.exercise.type === 'game' ? 'game' : 'wind', 21)}</div>
+        <div class="rec-info"><b>${rec.exercise.title}</b><small>${TYPES[rec.exercise.type].label} · ${rec.exercise.minutes} мин · уровень ${rec.exercise.level}</small></div>
+      </div>` : ''}
+      ${rec.reasons.length ? `<div class="reasons">${rec.reasons.map(r => `<span class="reason">${esc(r)}</span>`).join('')}</div>` : ''}
+      <div class="hero-actions">${heroActions}</div>
+    </section>
+
+    <div class="section-title">Последние тренировки <span>${db.sessions.length} всего</span></div>
+    <section class="card">${recentHtml}</section>
+
+    <div class="section-title">Быстрые действия</div>
+    <div class="card" style="padding:8px 14px">
+      <button class="row" data-act="go-checkin">
+        <span class="ri">${ic('pen', 18)}</span><span><b>Чек-ин за сегодня</b><small>${db.diary[t] ? 'Уже заполнен — можно изменить' : '60 секунд о самочувствии'}</small></span>
+        <span class="right">${ic('chev', 18)}</span>
+      </button>
+      <button class="row" data-act="share">
+        <span class="ri">${ic('share', 18)}</span><span><b>Отчёт для врача</b><small>Сводка за 30 дней</small></span>
+        <span class="right">${ic('chev', 18)}</span>
+      </button>
+    </div>
+  `;
+}
+
+/* ---------- day sheet ---------- */
+function openDay(k) {
+  const e = db.diary[k];
+  const st = statusOf(k);
+  const sess = sessionsOn(k);
+  const pb = db.profile.pef || 480;
+  const future = k > todayKey();
+  const rows = e ? `
+    <div class="kpi-grid" style="margin-top:12px">
+      <div class="kpi"><small>Пикфлоу</small><b>${e.pef || '—'}${e.pef ? '<span style="font-size:11px;font-weight:500"> л/мин</span>' : ''}</b><span>${e.pef ? Math.round(e.pef / pb * 100) + '% от лучшего' : 'не указан'}</span></div>
+      <div class="kpi"><small>Сатурация</small><b>${e.spo2 || '—'}${e.spo2 ? '<span style="font-size:11px;font-weight:500"> %</span>' : ''}</b><span>${e.spo2 && e.spo2 < 94 ? 'ниже обычного' : 'в норме'}</span></div>
+      <div class="kpi"><small>Одышка</small><b>${e.borg ?? '—'}<span style="font-size:11px;font-weight:500"> /10</span></b><span>${e.borg >= 5 ? 'выше обычного' : 'комфортно'}</span></div>
+      <div class="kpi"><small>Сон</small><b>${e.sleep ?? '—'}<span style="font-size:11px;font-weight:500"> ч</span></b><span>${e.rescue ? `ингалятор: ${e.rescue}` : 'без ингалятора'}</span></div>
+    </div>
+    ${(e.symptoms && e.symptoms.length) ? `<div class="chip-wrap" style="margin-top:12px">${e.symptoms.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>` : ''}
+    ${e.note ? `<p class="detail-p">«${esc(e.note)}»</p>` : ''}
+  ` : '<div class="empty" style="padding:20px 0">За этот день нет чек-ина.</div>';
+
+  const sessHtml = sess.length ? `<div class="section-title" style="margin-top:14px">Тренировки</div>
+    ${sess.map(s => { const ex = EX.find(x => x.id === s.exerciseId); return `<div class="sess-row"><div class="sess-ico">${ic('check', 16)}</div><div><b>${esc(ex?.title || 'Тренировка')}</b><small>${fmtDur(s.duration || 0)} · RPE ${s.rpe || '—'}</small></div></div>`; }).join('')}` : '';
+
+  openSheet(`
+    <div class="sheet-head">
+      <div><div class="eyebrow">${esc(DOW_FULL[parseKey(k).getDay() === 0 ? 6 : parseKey(k).getDay() - 1])}</div><h2>${fmtDateFull(k)}</h2></div>
+      <button class="icon-btn" data-close-sheet aria-label="Закрыть">${ic('x', 18)}</button>
+    </div>
+    <div class="row" style="border:0;padding:0"><span class="ldot ${st}" style="width:10px;height:10px"></span><b style="font-size:13px;font-weight:600">${STATUS_LABEL[st]}</b></div>
+    ${rows}
+    ${sessHtml}
+    ${future ? '<p class="field-note">Это будущий день. Чек-ин станет доступен в эту дату.</p>' : `
+    <div class="hero-actions">
+      <button class="btn primary" data-act="checkin-day" data-date="${k}">${e ? 'Изменить чек-ин' : 'Заполнить чек-ин'}</button>
+      <button class="btn ghost" data-act="toggle-rest" data-date="${k}">${db.restDays[k] ? 'Убрать отдых' : 'День отдыха'}</button>
+    </div>`}
+  `);
+}
+
+/* ---------- library ---------- */
+function renderLibrary() {
+  const rec = getRecommendation();
+  let list = EX.filter(x =>
+    (ui.libType === 'all' || x.type === ui.libType) &&
+    (ui.libLevel === 0 || x.level === ui.libLevel) &&
+    (!ui.libQuery || (x.title + ' ' + x.desc).toLowerCase().includes(ui.libQuery.toLowerCase()))
+  );
+
+  const typeChips = [['all', 'Все'], ...Object.entries(TYPES).map(([k, v]) => [k, v.label])]
+    .map(([k, label]) => `<button class="chip ${ui.libType === k ? 'on' : ''}" data-filter-type="${k}">${label}</button>`).join('');
+  const lvlChips = [[0, 'Любой'], [1, '1'], [2, '2'], [3, '3']]
+    .map(([k, label]) => `<button class="chip lvl ${ui.libLevel === k ? 'on' : ''}" data-filter-level="${k}" aria-label="Уровень ${label}">${label}</button>`).join('');
+
+  const cards = list.length ? list.map(x => `
+    <button class="ex-card" data-ex="${x.id}">
+      <span class="ex-thumb ${x.type}">${ic(x.type === 'relax' ? 'moon' : x.type === 'physio' ? 'activity' : x.type === 'game' ? 'game' : 'wind', 23)}</span>
+      <span class="ex-body">
+        <span class="ex-title">${esc(x.title)}</span>
+        <span class="ex-meta">${x.minutes} мин · уровень ${x.level} · ${TYPES[x.type].label.toLowerCase()}</span>
+        <span class="ex-tags"><span class="ex-tag">офлайн</span>${x.id === rec.exercise?.id ? '<span class="ex-tag" style="color:var(--brand);border-color:var(--brand)">рекомендуем</span>' : ''}</span>
+      </span>
+      <span class="chev">›</span>
+    </button>`).join('') : '<div class="empty">Ничего не нашлось. Попробуйте другой фильтр или запрос.</div>';
+
+  $('#view').innerHTML = `
+    <div class="page-head"><div><div class="eyebrow">Каталог</div><h1>Библиотека</h1></div><span class="chip">${EX.length} упражнений</span></div>
+    <p class="sub" style="margin:-4px 2px 12px">Дыхание, движение, релаксация и игры. Всё доступно офлайн.</p>
+    <div class="search">${ic('search', 18)}<input id="libSearch" type="search" placeholder="Поиск упражнения" value="${esc(ui.libQuery)}" autocomplete="off"></div>
+    <div class="filters">${typeChips}</div>
+    <div class="filters" style="padding-bottom:12px"><span class="chip lvl" style="pointer-events:none">Уровень</span>${lvlChips}</div>
+    ${cards}
+    <p class="disclaimer">Упражнения носят поддерживающий характер и не заменяют назначения врача. При ухудшении состояния — прекратите и обратитесь за помощью.</p>
+  `;
+}
+
+function openExercise(id) {
+  const x = EX.find(e => e.id === id);
+  if (!x) return;
+  const rec = getRecommendation();
+  const phaseNote = x.type === 'breath' || x.type === 'relax'
+    ? `<div class="meta-row">${x.phases.map(p => `<span class="meta-pill">${p.l} · ${p.s} с</span>`).join('')}<span class="meta-pill">${x.cycles} циклов</span></div>`
+    : x.type === 'game'
+    ? '<div class="meta-row"><span class="meta-pill">3 свечи</span><span class="meta-pill">выдох 4 секунды</span></div>'
+    : `<div class="meta-row">${x.phases.map(p => `<span class="meta-pill">${p.l} · ${p.s} с</span>`).join('')}<span class="meta-pill">${x.cycles} круга</span></div>`;
+
+  openSheet(`
+    <div class="sheet-head">
+      <div><div class="eyebrow">${TYPES[x.type].label}</div><h2>${esc(x.title)}</h2></div>
+      <button class="icon-btn" data-close-sheet aria-label="Закрыть">${ic('x', 18)}</button>
+    </div>
+    <div class="meta-row" style="margin-top:0">
+      <span class="meta-pill">${x.minutes} мин</span><span class="meta-pill">уровень ${x.level} · ${LEVEL_LABEL[x.level]}</span>
+      <span class="meta-pill">офлайн</span>
+      ${x.id === rec.exercise?.id ? '<span class="meta-pill" style="color:var(--brand);border-color:var(--brand)">рекомендуем сегодня</span>' : ''}
+    </div>
+    ${phaseNote}
+    <p class="detail-p">${esc(x.desc)}</p>
+    <div class="section-title">Что даёт</div>
+    <ul class="detail-list">${x.benefit.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
+    ${x.caution ? `<div class="caution">${ic('alert', 16)}<span>${esc(x.caution)}</span></div>` : ''}
+    <button class="btn primary block" data-start="${x.id}">${x.type === 'game' ? 'Начать игру' : 'Начать тренировку'} · ${x.minutes} мин</button>
+  `);
+}
+/* ---------- diary ---------- */
+const MOODS = ['😖', '😕', '😐', '🙂', '😌'];
+const BORG_LABEL = v => v <= 1 ? 'почти не чувствую' : v <= 3 ? 'легко' : v <= 5 ? 'умеренно' : v <= 7 ? 'тяжело' : v <= 9 ? 'очень тяжело' : 'невыносимо';
+const SYMPTOMS = ['Кашель', 'Хрипы', 'Одышка в покое', 'Ночные пробуждения', 'Боль в груди', 'Температура', 'Усталость'];
+const MEDS = ['Базовый ингалятор', 'Спасательный ингалятор', 'Таблетки', 'Ничего'];
+const TRIGGERS = ['Холод', 'Пыль', 'Цветение', 'Нагрузка', 'Стресс', 'Резкие запахи', 'Еда'];
+
+function chipRow(items, selected, kind) {
+  return items.map(v => `<button class="chip ${selected.includes(v) ? 'on' : ''}" data-chip="${kind}" data-val="${esc(v)}">${esc(v)}</button>`).join('');
+}
+
+function renderDiary() {
+  const k = ui.diaryDate;
+  const e = db.diary[k] || {};
+  const pb = db.profile.pef || 480;
+  const borg = e.borg ?? 3;
+  const pct = e.pef ? Math.round(e.pef / pb * 100) : null;
+  const future = k > todayKey();
+  const isToday = k === todayKey();
+
+  $('#view').innerHTML = `
+    <div class="page-head">
+      <div><div class="eyebrow">Ежедневный чек-ин</div><h1>Дневник</h1></div>
+      ${!isToday ? `<button class="chip" data-act="go-checkin">К сегодня</button>` : `<span class="chip" style="color:var(--brand)">${ic('check', 14)} ${e.ts ? 'заполнен' : 'не заполнен'}</span>`}
+    </div>
+
+    <div class="card diary-head-card">
+      <div class="sess-ico" style="width:42px;height:42px">${ic('calendar', 19)}</div>
+      <div><div class="diary-date">${fmtDateFull(k)}</div><div class="diary-status">${future ? 'Будущая дата' : e.ts ? 'Сохранено на этом устройстве' : 'Заполните — это займёт минуту'}</div></div>
+    </div>
+
+    <div class="card form-card">
+      <div class="field">
+        <div class="field-head"><label for="f-borg">Одышка сегодня</label><span class="out" id="borgOut">${borg}/10 · ${BORG_LABEL(borg)}</span></div>
+        <input type="range" id="f-borg" min="0" max="10" step="1" value="${borg}" ${future ? 'disabled' : ''}>
+        <div class="field-note">0 — дышится свободно, 10 — максимально тяжело</div>
+      </div>
+      <div class="field">
+        <div class="field-head"><label>Настроение</label></div>
+        <div class="mood-row" id="moodRow">
+          ${MOODS.map((m, i) => `<button class="mood-btn ${(e.mood || 3) === i + 1 ? 'on' : ''}" data-mood="${i + 1}" aria-label="${m} — настроение ${i + 1} из 5" ${future ? 'disabled' : ''}>${m}</button>`).join('')}
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-head"><label for="f-sleep">Сон, часов</label></div>
+        <div class="num-wrap"><input id="f-sleep" type="number" inputmode="decimal" min="0" max="14" step="0.5" value="${e.sleep ?? 7}" ${future ? 'disabled' : ''}><span class="unit">часов</span></div>
+      </div>
+    </div>
+
+    <div class="card form-card">
+      <div class="section-title" style="margin:0 0 10px">Измерения</div>
+      <div class="grid2">
+        <div class="field">
+          <div class="field-head"><label for="f-pef">Пикфлоу</label><span class="out" id="pefPct">${pct != null ? pct + '%' : '—'}</span></div>
+          <div class="num-wrap"><input id="f-pef" type="number" inputmode="numeric" min="100" max="800" placeholder="—" value="${e.pef ?? ''}" ${future ? 'disabled' : ''}><span class="unit">л/мин</span></div>
+        </div>
+        <div class="field">
+          <div class="field-head"><label for="f-spo2">Сатурация</label></div>
+          <div class="num-wrap"><input id="f-spo2" type="number" inputmode="numeric" min="70" max="100" placeholder="—" value="${e.spo2 ?? ''}" ${future ? 'disabled' : ''}><span class="unit">%</span></div>
+        </div>
+        <div class="field">
+          <div class="field-head"><label for="f-pulse">Пульс</label></div>
+          <div class="num-wrap"><input id="f-pulse" type="number" inputmode="numeric" min="30" max="200" placeholder="—" value="${e.pulse ?? ''}" ${future ? 'disabled' : ''}><span class="unit">уд/мин</span></div>
+        </div>
+        <div class="field">
+          <div class="field-head"><label for="f-rescue">Ингалятор</label></div>
+          <div class="num-wrap"><input id="f-rescue" type="number" inputmode="numeric" min="0" max="20" value="${e.rescue ?? 0}" ${future ? 'disabled' : ''}><span class="unit">раз</span></div>
+        </div>
+      </div>
+      <div class="field-note">Пикфлоу удобнее измерять утром до ингалятора, стоя, три раза подряд — записываем лучший результат.</div>
+    </div>
+
+    <div class="card form-card">
+      <div class="section-title" style="margin:0 0 10px">Симптомы</div>
+      <div class="chip-wrap">${chipRow(SYMPTOMS, e.symptoms || [], 'symptom')}</div>
+    </div>
+
+    <div class="card form-card">
+      <div class="section-title" style="margin:0 0 10px">Лекарства за день</div>
+      <div class="chip-wrap">${chipRow(MEDS, e.meds || ['Базовый ингалятор'], 'med')}</div>
+    </div>
+
+    <div class="card form-card">
+      <div class="section-title" style="margin:0 0 10px">Триггеры</div>
+      <div class="chip-wrap">${chipRow(TRIGGERS, e.triggers || [], 'trigger')}</div>
+      <div class="field">
+        <div class="field-head"><label for="f-note">Заметка</label></div>
+        <textarea id="f-note" placeholder="Что повлияло на самочувствие? Что помогло?" ${future ? 'disabled' : ''}>${esc(e.note || '')}</textarea>
+      </div>
+      <div class="field-note">Погода и качество воздуха подтянутся автоматически в нативной версии.</div>
+    </div>
+
+    ${future ? '' : `<div class="savebar"><button class="btn primary block" data-act="save-diary">Сохранить чек-ин${e.ts ? ' · обновить' : ''}</button></div>`}
+    <p class="disclaimer">Данные хранятся только на этом устройстве. Дневник не заменяет визит к врачу.</p>
+  `;
+}
+
+function saveDiary() {
+  const k = ui.diaryDate;
+  const num = (id, min, max) => {
+    const el = $(id);
+    if (!el || el.value === '') return null;
+    const v = Number(String(el.value).replace(',', '.'));
+    if (!Number.isFinite(v) || v < min || v > max) return NaN;
+    return v;
+  };
+  const pef = num('#f-pef', 100, 800);
+  const spo2 = num('#f-spo2', 70, 100);
+  const pulse = num('#f-pulse', 30, 200);
+  const sleep = num('#f-sleep', 0, 14);
+  const rescue = num('#f-rescue', 0, 20) ?? 0;
+  if ([pef, spo2, pulse, sleep].some(v => Number.isNaN(v))) {
+    toast('Проверьте значения: они вне допустимого диапазона');
+    return;
+  }
+  if (pef === null && spo2 === null) {
+    toast('Заполните хотя бы пикфлоу или сатурацию');
+    return;
+  }
+  const val = (id) => Number($(id)?.value ?? 0);
+  const moodEl = $('#moodRow .mood-btn.on');
+  const entry = {
+    borg: val('#f-borg'),
+    mood: moodEl ? Number(moodEl.dataset.mood) : 3,
+    sleep: sleep ?? 0,
+    pef, spo2, pulse, rescue,
+    symptoms: $$('[data-chip="symptom"].on').map(x => x.dataset.val),
+    meds: $$('[data-chip="med"].on').map(x => x.dataset.val),
+    triggers: $$('[data-chip="trigger"].on').map(x => x.dataset.val),
+    note: ($('#f-note')?.value || '').trim().slice(0, 600),
+    ts: Date.now()
+  };
+  db.diary[k] = entry;
+  db.demo = false;
+  save();
+
+  const flags = [];
+  const pb = db.profile.pef || 480;
+  if (spo2 && spo2 < 92) flags.push(`сатурация ${spo2}%`);
+  if (pef && pef < pb * 0.6) flags.push(`пикфлоу ${Math.round(pef / pb * 100)}% от лучшего`);
+  if (rescue >= 3) flags.push(`ингалятор ${rescue} раза за сутки`);
+  if (entry.symptoms.includes('Боль в груди')) flags.push('боль в груди');
+  if (entry.symptoms.includes('Температура')) flags.push('температура');
+
+  toast('Чек-ин сохранён');
+  ui.diaryDate = todayKey();
+  ui.view = 'calendar';
+  render();
+  if (flags.length) openSafety(flags);
+}
+
+function openSafety(flags) {
+  openModal(`
+    <h2>Стоит связаться с врачом</h2>
+    <p>В чек-ине есть показатели, которые требуют внимания: <b style="color:var(--ink)">${flags.map(esc).join(', ')}</b>. Тренировку лучше отложить.</p>
+    <p>Если тяжело дышать, боль в груди или состояние быстро ухудшается — звоните в скорую.</p>
+    <div class="actions">
+      <a class="btn danger" href="tel:103">Позвонить 103</a>
+      <button class="btn ghost" data-close-modal>Понятно</button>
+    </div>
+  `);
+}
+
+/* ---------- analytics ---------- */
+function rangeEntries(days) {
+  const out = [];
+  const end = parseKey(ui.diaryDate || todayKey());
+  for (let i = days - 1; i >= 0; i--) {
+    const k = dayKey(addDays(end, -i));
+    if (db.diary[k]) out.push({ k, e: db.diary[k] });
+  }
+  return out;
+}
+
+function chartSVG(values, labels, opts = {}) {
+  const n = values.length;
+  if (!n) return '<div class="empty">Нет данных за период.</div>';
+  const W = 360, H = 170, L = 36, R = 12, T = 12, B = 26;
+  const iw = W - L - R, ih = H - T - B;
+  const min = opts.min ?? 0, max = opts.max ?? 100;
+  const X = i => L + (n === 1 ? iw / 2 : iw * i / (n - 1));
+  const Y = v => T + ih * (1 - (clamp(v, min, max) - min) / (max - min));
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.title || 'График')}">`;
+  (opts.bands || []).forEach(b => {
+    const y1 = Y(Math.min(b.to, max)), y2 = Y(Math.max(b.from, min));
+    s += `<rect x="${L}" y="${y1.toFixed(1)}" width="${iw}" height="${Math.max(1, y2 - y1).toFixed(1)}" fill="${b.color}"/>`;
+  });
+  for (let g = 0; g <= 3; g++) {
+    const v = min + (max - min) * g / 3, y = Y(v);
+    s += `<line x1="${L}" x2="${W - R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-width="1"/>`;
+    s += `<text x="${L - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end" class="chart-label">${Math.round(v)}</text>`;
+  }
+  if (opts.target != null) {
+    const y = Y(opts.target);
+    s += `<line x1="${L}" x2="${W - R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${opts.targetColor || 'var(--danger)'}" stroke-width="1.5" stroke-dasharray="5 4" opacity=".65"/>`;
+    s += `<text x="${W - R}" y="${(y - 4).toFixed(1)}" text-anchor="end" class="chart-label">${opts.target}${opts.unit || ''}</text>`;
+  }
+  const d = values.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  s += `<path d="${d}" fill="none" stroke="${opts.color || 'var(--brand)'}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  values.forEach((v, i) => {
+    s += `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3.1" fill="var(--surface)" stroke="${opts.color || 'var(--brand)'}" stroke-width="2"/>`;
+  });
+  const step = Math.max(1, Math.ceil(n / 4));
+  for (let i = 0; i < n; i += step) {
+    s += `<text x="${X(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" class="chart-label">${esc(labels[i])}</text>`;
+  }
+  if ((n - 1) % step !== 0) {
+    s += `<text x="${X(n - 1).toFixed(1)}" y="${H - 6}" text-anchor="middle" class="chart-label">${esc(labels[n - 1])}</text>`;
+  }
+  s += '</svg>';
+  return s;
+}
+
+function alertsFor(entries) {
+  const pb = db.profile.pef || 480;
+  const out = [];
+  const last3 = entries.slice(-3);
+  const pef3 = last3.filter(x => x.e.pef).map(x => x.e.pef);
+  if (pef3.length >= 3 && pef3.every(v => v < pb * 0.8)) {
+    out.push({ level: 'danger', title: 'Пикфлоу ниже 80% три дня подряд', text: 'Это повод показаться врачу и проверить план лечения.' });
+  }
+  const lowSpo2 = last3.filter(x => x.e.spo2 && x.e.spo2 < 94);
+  if (lowSpo2.length >= 2) {
+    out.push({ level: 'danger', title: 'Сатурация ниже 94%', text: `Зафиксировано ${lowSpo2.length} измерения из 3. Обсудите с врачом.` });
+  }
+  const week = entries.slice(-7);
+  const night = week.filter(x => (x.e.symptoms || []).includes('Ночные пробуждения')).length;
+  if (night >= 2) {
+    out.push({ level: 'warn', title: 'Ночные симптомы', text: `${night} раза за неделю. Частые ночные пробуждения — важный сигнал.` });
+  }
+  const rescue = last3.reduce((a, x) => a + (x.e.rescue || 0), 0);
+  if (rescue >= 3) {
+    out.push({ level: 'warn', title: 'Частый спасательный ингалятор', text: `${rescue} использования за последние дни. Стоит пересмотреть терапию с врачом.` });
+  }
+  return out;
+}
+
+function renderAnalytics() {
+  const entries = rangeEntries(ui.range);
+  const pefEntries = entries.filter(x => x.e.pef);
+  const spo2Entries = entries.filter(x => x.e.spo2);
+  const pb = db.profile.pef || 480;
+  const sessions = db.sessions.filter(s => {
+    const end = todayKey();
+    return daysBetween(s.date, end) < ui.range && s.date <= end;
+  });
+  const adherence = Math.round(entries.length / ui.range * 100);
+  const avgPef = pefEntries.length ? Math.round(avg(pefEntries.map(x => x.e.pef))) : null;
+  const avgSpo2 = spo2Entries.length ? Math.round(avg(spo2Entries.map(x => x.e.spo2)) * 10) / 10 : null;
+
+  const pefValues = pefEntries.map(x => x.e.pef);
+  const pefLabels = pefEntries.map(x => String(parseKey(x.k).getDate()));
+  const spo2Values = spo2Entries.map(x => x.e.spo2);
+  const spo2Labels = spo2Entries.map(x => String(parseKey(x.k).getDate()));
+  const maxPef = Math.max(pb * 1.08, ...(pefValues.length ? pefValues.map(v => v * 1.05) : [pb]));
+
+  const pefChart = chartSVG(pefValues, pefLabels, {
+    min: 0, max: Math.ceil(maxPef / 50) * 50, title: 'Пикфлоу по дням', target: pb, unit: '',
+    bands: [
+      { from: 0, to: pb * 0.5, color: 'var(--danger-soft)' },
+      { from: pb * 0.5, to: pb * 0.8, color: 'var(--yellow-soft)' },
+      { from: pb * 0.8, to: maxPef, color: 'var(--green-soft)' }
+    ]
+  });
+  const spo2Chart = chartSVG(spo2Values, spo2Labels, {
+    min: 88, max: 100, title: 'Сатурация по дням', color: 'var(--sky)', target: 94, targetColor: 'var(--danger)', unit: '%'
+  });
+
+  const alerts = alertsFor(entries);
+  const alertHtml = alerts.length ? alerts.map(a => `
+    <div class="alert ${a.level === 'danger' ? 'danger' : ''}">
+      <span class="ai">${ic('alert', 17)}</span>
+      <div><b>${esc(a.title)}</b><p>${esc(a.text)}</p>
+      <button class="link-btn" data-act="share">Показать врачу →</button></div>
+    </div>`).join('')
+    : `<div class="alert ok"><span class="ai">${ic('check', 17)}</span><div><b>Тревожных трендов нет</b><p>Показатели за период выглядят стабильно. Продолжайте вести дневник.</p></div></div>`;
+
+  const trig = {};
+  entries.forEach(x => (x.e.triggers || []).forEach(t => trig[t] = (trig[t] || 0) + 1));
+  const trigArr = Object.entries(trig).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const maxTrig = Math.max(1, ...trigArr.map(t => t[1]));
+  const trigHtml = trigArr.length ? trigArr.map(([name, n]) => `
+    <div class="trigger-row"><span class="name">${esc(name)}</span>
+      <span class="track"><i class="fill" style="width:${Math.round(n / maxTrig * 100)}%"></i></span>
+      <span class="cnt">${n}</span></div>`).join('')
+    : '<div class="empty" style="padding:14px 0">Пока нет отмеченных триггеров.</div>';
+
+  const sym = {};
+  entries.forEach(x => (x.e.symptoms || []).forEach(t => sym[t] = (sym[t] || 0) + 1));
+  const symArr = Object.entries(sym).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const symHtml = symArr.length ? symArr.map(([name, n]) => `<span class="chip" style="cursor:default">${esc(name)} · ${n}</span>`).join('') : '<span class="muted" style="font-size:12px">Симптомов не отмечено</span>';
+
+  const activity = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = addDays(new Date(), -i), k = dayKey(d);
+    const mins = db.sessions.filter(s => s.date === k).reduce((a, s) => a + (s.duration || 0), 0) / 60;
+    activity.push({ k, d, mins: Math.round(mins) });
+  }
+  const maxAct = Math.max(10, ...activity.map(a => a.mins));
+  const barsHtml = activity.map(a => `<div class="bar-col"><div class="bar ${a.mins ? '' : 'zero'}" style="height:${Math.max(3, a.mins / maxAct * 100)}%" title="${a.mins} мин"></div><small>${DOW[(a.d.getDay() + 6) % 7]}</small></div>`).join('');
+
+  $('#view').innerHTML = `
+    <div class="page-head"><div><div class="eyebrow">Динамика</div><h1>Аналитика</h1></div>
+      <button class="icon-btn" data-act="share" aria-label="Поделиться отчётом">${ic('share', 20)}</button>
+    </div>
+
+    <div class="seg" style="margin-bottom:12px">
+      ${[7, 30, 90].map(d => `<button class="${ui.range === d ? 'on' : ''}" data-range="${d}">${d} дней</button>`).join('')}
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><small>Средний пикфлоу</small><b>${avgPef ?? '—'}</b><span>${avgPef ? Math.round(avgPef / pb * 100) + '% от лучшего' : 'нет данных'}</span></div>
+      <div class="kpi"><small>Сатурация</small><b>${avgSpo2 ?? '—'}${avgSpo2 ? '%' : ''}</b><span>${avgSpo2 && avgSpo2 < 95 ? 'ниже комфортной' : 'в норме'}</span></div>
+      <div class="kpi"><small>Тренировки</small><b>${sessions.length}</b><span>${Math.round(sessions.reduce((a, s) => a + (s.duration || 0), 0) / 60)} минут</span></div>
+      <div class="kpi"><small>Дневник</small><b>${adherence}%</b><span>${entries.length} из ${ui.range} дней</span></div>
+    </div>
+
+    <div class="section-title">Пикфлоу <span>личный лучший · ${pb} л/мин</span></div>
+    <section class="card">${pefChart}
+      <div class="chart-legend">
+        <span><i style="background:var(--green)"></i>зелёная зона ≥ 80%</span>
+        <span><i style="background:var(--yellow)"></i>жёлтая 50–79%</span>
+        <span><i style="background:var(--danger)"></i>красная &lt; 50%</span>
+      </div>
+    </section>
+
+    <div class="section-title">Сатурация <span>цель ≥ 94%</span></div>
+    <section class="card">${spo2Chart}</section>
+
+    <div class="section-title">Тревожные тренды</div>
+    ${alertHtml}
+
+    <div class="section-title">Карта триггеров <span>за ${ui.range} дней</span></div>
+    <section class="card">${trigHtml}
+      <div class="hr"></div>
+      <div class="chip-wrap">${symHtml}</div>
+    </section>
+
+    <div class="section-title">Активность <span>минуты за 7 дней</span></div>
+    <section class="card"><div class="bars">${barsHtml}</div></section>
+
+    <button class="btn ghost block mt12" data-act="share">${ic('doc', 18)} Отчёт для врача</button>
+    <p class="disclaimer">Графики построены по данным дневника. При резком ухудшении не ждите — обратитесь за помощью.</p>
+  `;
+}
+
+/* ---------- profile ---------- */
+function initials(name) {
+  return (name || 'А').trim().split(/\s+/).slice(0, 2).map(w => w[0] ? w[0].toUpperCase() : '').join('') || 'А';
+}
+
+function renderProfile() {
+  const p = db.profile;
+  const entries = rangeEntries(30).length;
+  const sessions = db.sessions.length;
+  $('#view').innerHTML = `
+    <div class="page-head"><div><div class="eyebrow">Аккаунт</div><h1>Профиль</h1></div>
+      <button class="icon-btn" data-nav="calendar" aria-label="На главную">${ic('x', 20)}</button>
+    </div>
+
+    <div class="prof-head">
+      <div class="avatar-lg">${esc(initials(p.name))}</div>
+      <div><b>${esc(p.name)}</b><small>${entries} чек-инов · ${sessions} тренировок</small>
+      <div class="reasons" style="margin-top:6px"><span class="reason">личный лучший PEF ${p.pef}</span></div></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" style="margin:0 0 10px">Мои данные</div>
+      <div class="form-row">
+        <div class="field"><div class="field-head"><label for="p-name">Имя</label></div><input id="p-name" type="text" value="${esc(p.name)}" maxlength="40"></div>
+        <div class="field"><div class="field-head"><label for="p-pef">Лучший PEF</label></div><input id="p-pef" type="number" inputmode="numeric" min="100" max="800" value="${p.pef}"></div>
+      </div>
+      <button class="btn primary block" data-act="save-profile">Сохранить</button>
+      <div class="field-note">Личный лучший пикфлоу — ориентир для зелёной, жёлтой и красной зон.</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" style="margin:0 0 10px">Напоминания</div>
+      <button class="row" data-act="reminders">
+        <span class="ri">${ic('bell', 18)}</span>
+        <span><b>${db.settings.reminders ? `Каждый день в ${db.settings.time}` : 'Выключены'}</b><small>Чек-ин и короткая тренировка</small></span>
+        <span class="right">${ic('chev', 18)}</span>
+      </button>
+      <div class="field-note">В этой версии напоминание срабатывает, пока приложение открыто. В нативной версии — локальные и push-уведомления.</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" style="margin:0 0 10px">Данные и экспорт</div>
+      <button class="row" data-act="share"><span class="ri">${ic('doc', 18)}</span><span><b>Отчёт для врача</b><small>Сводка за 30 дней и ссылка доступа</small></span><span class="right">${ic('chev', 18)}</span></button>
+      <button class="row" data-act="export-json"><span class="ri">${ic('download', 18)}</span><span><b>Экспорт JSON</b><small>Полная копия данных</small></span><span class="right">${ic('chev', 18)}</span></button>
+      <button class="row" data-act="import-json"><span class="ri">${ic('upload', 18)}</span><span><b>Загрузить JSON</b><small>Восстановить из копии</small></span><span class="right">${ic('chev', 18)}</span></button>
+      <button class="row" data-act="export-csv"><span class="ri">${ic('doc', 18)}</span><span><b>Дневник в CSV</b><small>Для Excel и таблиц</small></span><span class="right">${ic('chev', 18)}</span></button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
+    </div>
+
+    <div class="card">
+      <div class="section-title" style="margin:0 0 10px">Приложение</div>
+      ${(matchMedia('(display-mode: standalone)').matches || navigator.standalone) ? '' : `<button class="row" data-act="install-help"><span class="ri">${ic('download', 18)}</span><span><b>Установить на телефон</b><small>Иконка на экране и работа офлайн</small></span><span class="right">${ic('chev', 18)}</span></button>`}
+      <button class="row" data-act="open-settings"><span class="ri">${ic('vibrate', 18)}</span><span><b>Звук и вибрация</b><small>Голосовые подсказки: ${db.settings.tts ? 'вкл' : 'выкл'} · вибрация: ${db.settings.vib ? 'вкл' : 'выкл'}</small></span><span class="right">${ic('chev', 18)}</span></button>
+      ${db.demo ? `<button class="row" data-act="clear-demo"><span class="ri">${ic('trash', 18)}</span><span><b>Очистить демо-данные</b><small>Начать с чистого дневника</small></span><span class="right">${ic('chev', 18)}</span></button>` : ''}
+      <button class="row" data-act="reset-all"><span class="ri" style="color:var(--danger)">${ic('trash', 18)}</span><span><b style="color:var(--danger)">Удалить все данные</b><small>Без возможности восстановить</small></span><span class="right">${ic('chev', 18)}</span></button>
+    </div>
+
+    <p class="disclaimer">Версия 0.9 · MVP-прототип.<br>Приложение поддерживает самоконтроль, но не ставит диагноз и не заменяет врача. При острой нехватке дыхания звоните 103.</p>
+    ${location.protocol === 'file:' ? '<p class="field-note" style="text-align:left;padding:10px 4px 0">Вы открыли файл напрямую. Некоторые браузеры не сохраняют данные между запусками — для постоянного хранения установите PWA-версию или делайте экспорт JSON.</p>' : ''}
+  `;
+}
+
+function openInstall() {
+  const onFile = location.protocol === 'file:';
+  openSheet(`
+    <div class="sheet-head"><div><div class="eyebrow">Установка</div><h2>Приложение на телефон</h2></div>
+      <button class="icon-btn" data-close-sheet aria-label="Закрыть">${ic('x', 18)}</button></div>
+    ${onFile ? `<div class="demo-banner" style="margin-bottom:10px">${ic('info', 15)}<span>Файл открыт напрямую. Для установки откройте приложение по ссылке https и добавьте его на главный экран.</span></div>` : ''}
+    <div class="card" style="padding:4px 14px">
+      <div class="row">
+        <span class="ri">${ic('phone', 18)}</span>
+        <span><b>Android · Chrome</b><small>Меню ⋮ → «Установить приложение» или «Добавить на главный экран»</small></span>
+      </div>
+      <div class="row">
+        <span class="ri">${ic('share', 18)}</span>
+        <span><b>iPhone · Safari</b><small>Кнопка «Поделиться» → «На экран „Домой“» → «Добавить»</small></span>
+      </div>
+      <div class="row">
+        <span class="ri">${ic('download', 18)}</span>
+        <span><b>Компьютер</b><small>Иконка установки в адресной строке Chrome или Edge</small></span>
+      </div>
+    </div>
+    <p class="field-note">После установки приложение открывается без браузерной строки, работает офлайн, а данные хранятся на устройстве. Регулярно делайте экспорт JSON — это ваша резервная копия.</p>
+  `);
+}
+
+function openSettings() {
+  openSheet(`
+    <div class="sheet-head"><div><div class="eyebrow">Во время тренировки</div><h2>Звук и вибрация</h2></div>
+      <button class="icon-btn" data-close-sheet aria-label="Закрыть">${ic('x', 18)}</button></div>
+    <div class="card" style="padding:4px 14px">
+      <div class="row">
+        <span class="ri">${ic('sound', 18)}</span>
+        <span><b>Голосовые подсказки</b><small>Вдох, задержка, выдох</small></span>
+        <label class="switch"><input type="checkbox" id="s-tts" ${db.settings.tts ? 'checked' : ''}><span class="tr"></span><span class="th"></span></label>
+      </div>
+      <div class="row">
+        <span class="ri">${ic('vibrate', 18)}</span>
+        <span><b>Вибрация</b><small>Ритм фаз в руке</small></span>
+        <label class="switch"><input type="checkbox" id="s-vib" ${db.settings.vib ? 'checked' : ''}><span class="tr"></span><span class="th"></span></label>
+      </div>
+    </div>
+    <p class="field-note">Подсказки дублируются на экране, голосом и вибрацией — можно заниматься не глядя на телефон. Вибрация доступна не на всех устройствах.</p>
+  `);
+}
+
+function openReminders() {
+  openSheet(`
+    <div class="sheet-head"><div><div class="eyebrow">Поддержка привычки</div><h2>Напоминания</h2></div>
+      <button class="icon-btn" data-close-sheet aria-label="Закрыть">${ic('x', 18)}</button></div>
+    <div class="card" style="padding:4px 14px">
+      <div class="row">
+        <span class="ri">${ic('bell', 18)}</span>
+        <span><b>Ежедневный чек-ин</b><small>Если дневник ещё не заполнен</small></span>
+        <label class="switch"><input type="checkbox" id="r-on" ${db.settings.reminders ? 'checked' : ''}><span class="tr"></span><span class="th"></span></label>
+      </div>
+      <div class="row">
+        <span class="ri">${ic('calendar', 18)}</span>
+        <span><b>Время</b><small>Локальное время телефона</small></span>
+        <input id="r-time" type="time" value="${db.settings.time}" style="margin-left:auto;border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:7px 8px;font-size:13px">
+      </div>
+    </div>
+    <button class="btn ghost block" data-act="test-notif">${ic('bell', 17)} Проверить уведомление</button>
+    <p class="field-note">Демо: уведомление проверяется, пока приложение открыто. В релизе время рассчитывается по часовому поясу и привычкам, а напоминания приходят через локальный планировщик и push.</p>
+  `);
+}
+
+/* ---------- share / export ---------- */
+function reportText() {
+  const entries = rangeEntries(30);
+  const pb = db.profile.pef || 480;
+  const pefVals = entries.filter(x => x.e.pef).map(x => x.e.pef);
+  const spo2Vals = entries.filter(x => x.e.spo2).map(x => x.e.spo2);
+  const sessions = db.sessions.filter(s => daysBetween(s.date, todayKey()) < 30);
+  const first = entries[0]?.k, last = entries[entries.length - 1]?.k;
+  return [
+    'ДЫШИ СВОБОДНО · СВОДКА ЗА 30 ДНЕЙ',
+    `Пациент: ${db.profile.name}`,
+    `Период: ${first ? fmtDate(first) : '—'} — ${last ? fmtDate(last) : '—'}`,
+    `Чек-инов: ${entries.length} · тренировок: ${sessions.length}`,
+    `Средний PEF: ${pefVals.length ? Math.round(avg(pefVals)) + ' л/мин (' + Math.round(avg(pefVals) / pb * 100) + '% от лучшего)' : 'нет данных'}`,
+    `Средняя SpO₂: ${spo2Vals.length ? Math.round(avg(spo2Vals) * 10) / 10 + '%' : 'нет данных'}`,
+    `Ночные пробуждения: ${entries.filter(x => (x.e.symptoms || []).includes('Ночные пробуждения')).length}`,
+    `Использований спасательного ингалятора: ${entries.reduce((a, x) => a + (x.e.rescue || 0), 0)}`,
+    '',
+    'Это демонстрационная сводка. Не является медицинским документом.'
+  ].join('\n');
+}
+
+function openShare() {
+  const text = reportText();
+  openSheet(`
+    <div class="sheet-head"><div><div class="eyebrow">Доступ для специалиста</div><h2>Отчёт для врача</h2></div>
+      <button class="icon-btn" data-close-sheet aria-label="Закрыть">${ic('x', 18)}</button></div>
+    <p class="sub">Ссылка открывает врачу только сводку за 30 дней. Доступ можно отозвать в любой момент.</p>
+    <pre>${esc(text)}</pre>
+    <div class="card" style="padding:12px 14px">
+      <div class="row" style="border:0;padding:0"><span class="ri">${ic('shield', 18)}</span>
+        <span><b>breathflow.app/s/DEMO-4821</b><small>действует 7 дней · только чтение</small></span>
+        <button class="link-btn" data-act="copy-report">Копировать</button>
+      </div>
+    </div>
+    <button class="btn primary block" data-act="copy-report">${ic('share', 17)} Скопировать отчёт и ссылку</button>
+    <button class="btn ghost block" data-act="export-json">Скачать полный JSON</button>
+    <p class="field-note">В рабочей версии ссылка создаётся на сервере, а просмотры фиксируются в журнале доступа.</p>
+  `);
+}
+
+function download(filename, text, type) {
+  try {
+    const blob = new Blob([text], { type: type || 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast('Файл сформирован');
+  } catch (e) { toast('Не удалось скачать файл'); }
+}
+
+function exportJSON() {
+  download(`breathflow-${todayKey()}.json`, JSON.stringify(db, null, 2), 'application/json;charset=utf-8');
+}
+
+function csvCell(v) {
+  const s = String(v ?? '').replace(/"/g, '""');
+  return `"${s}"`;
+}
+
+function exportCSV() {
+  const head = ['date', 'borg', 'mood', 'sleep_h', 'pef', 'spo2', 'pulse', 'rescue', 'symptoms', 'meds', 'triggers', 'note'];
+  const rows = Object.keys(db.diary).sort().map(k => {
+    const e = db.diary[k];
+    return [k, e.borg, e.mood, e.sleep, e.pef, e.spo2, e.pulse, e.rescue,
+      (e.symptoms || []).join('; '), (e.meds || []).join('; '), (e.triggers || []).join('; '), e.note].map(csvCell).join(',');
+  });
+  download(`breathflow-diary-${todayKey()}.csv`, '\uFEFF' + [head.join(','), ...rows].join('\r\n'), 'text/csv;charset=utf-8');
+}
+
+async function copyReport() {
+  try {
+    await navigator.clipboard.writeText(reportText() + '\n\nСсылка: breathflow.app/s/DEMO-4821');
+    toast('Отчёт скопирован');
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = reportText() + '\n\nСсылка: breathflow.app/s/DEMO-4821';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('Отчёт скопирован'); }
+    catch (err) { toast('Скопируйте текст из окна'); }
+    ta.remove();
+  }
+}
+/* ---------- overlays ---------- */
+let toastTimer = 0;
+
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function syncLock() {
+  const locked = $('#sheet-root').children.length || $('#modal-root').children.length || $('#player-root').children.length;
+  document.body.classList.toggle('no-scroll', !!locked);
+}
+
+function openSheet(html) {
+  closeModal();
+  $('#sheet-root').innerHTML = `<div class="sheet-backdrop"><div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-grab"></div>${html}</div></div>`;
+  const dlg = $('#sheet-root .sheet');
+  const h = dlg.querySelector('h2');
+  if (h) { h.id = 'sheetTitle'; dlg.setAttribute('aria-labelledby', 'sheetTitle'); }
+  else { dlg.setAttribute('aria-label', 'Диалог'); }
+  const back = $('#sheet-root .sheet-backdrop');
+  back.addEventListener('click', e => { if (e.target === back) closeSheet(); });
+  syncLock();
+}
+
+function closeSheet() {
+  $('#sheet-root').innerHTML = '';
+  syncLock();
+}
+
+function openModal(html) {
+  $('#modal-root').innerHTML = `<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+  const dlg = $('#modal-root .modal');
+  const h = dlg.querySelector('h2');
+  if (h) { h.id = 'modalTitle'; dlg.setAttribute('aria-labelledby', 'modalTitle'); }
+  else { dlg.setAttribute('aria-label', 'Диалог'); }
+  const back = $('#modal-root .modal-backdrop');
+  back.addEventListener('click', e => { if (e.target === back) closeModal(); });
+  syncLock();
+}
+
+function closeModal() {
+  $('#modal-root').innerHTML = '';
+  syncLock();
+}
+
+function openConfirm(title, text, okLabel, onOk, cancelLabel = 'Отмена', danger = false) {
+  openModal(`<h2>${esc(title)}</h2><p>${esc(text)}</p>
+    <div class="actions">
+      <button class="btn ghost" data-close-modal>${esc(cancelLabel)}</button>
+      <button class="btn ${danger ? 'danger' : 'primary'}" id="confirmOk">${esc(okLabel)}</button>
+    </div>`);
+  $('#confirmOk').addEventListener('click', () => { closeModal(); if (onOk) onOk(); });
+}
+
+/* ---------- player ---------- */
+const RING_C = 2 * Math.PI * 104;
+let wakeLock = null;
+
+async function lockScreen() {
+  try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+}
+function unlockScreen() {
+  try { if (wakeLock) wakeLock.release(); } catch (e) {}
+  wakeLock = null;
+}
+
+function speak(text) {
+  try {
+    if (!('speechSynthesis' in window)) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ru-RU'; u.rate = 0.92; u.pitch = 1; u.volume = 0.9;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+function vibrate(pattern) {
+  try {
+    if (!('vibrate' in navigator)) return;
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+    navigator.vibrate(pattern);
+  } catch (e) {}
+}
+
+function phasePattern(label) {
+  if (label === 'Вдох') return [70];
+  if (label === 'Задержка' || label === 'Пауза') return [30];
+  if (label === 'Выдох') return [130];
+  if (label === 'Работа') return [60];
+  return [40, 55, 40];
+}
+
+function phaseColor(label) {
+  if (label === 'Вдох') return '#2dd4bf';
+  if (label === 'Задержка' || label === 'Пауза') return '#fbbf24';
+  if (label === 'Выдох') return '#38bdf8';
+  if (label === 'Работа') return '#34d399';
+  return '#94a3b8';
+}
+
+function playerHTML(ex) {
+  return `<div class="player"><div class="player-inner">
+    <div class="p-top">
+      <button class="pbtn" id="pClose" aria-label="Закрыть тренировку">${ic('x', 19)}</button>
+      <div class="p-title"><b>${esc(ex.title)}</b><small>${TYPES[ex.type].label} · уровень ${ex.level}</small></div>
+      <button class="pbtn ${ui.player?.tts === false ? 'off' : ''}" id="pSound" aria-label="Голосовые подсказки">${ic('sound', 18)}</button>
+    </div>
+    <div class="p-stage">
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 240 240" aria-hidden="true">
+          <circle class="ring-track" cx="120" cy="120" r="104"></circle>
+          <circle class="ring-progress" id="ringProgress" cx="120" cy="120" r="104"
+            stroke-dasharray="${RING_C.toFixed(1)}" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="ring-center">
+          <div class="p-label" id="pLabel">Вдох</div>
+          <div class="p-count"><span id="pCount">4</span><small>сек</small></div>
+        </div>
+      </div>
+      <div class="p-tip" id="pTip">${esc(ex.phases[0].tip || '')}</div>
+      <div class="p-meta">Цикл <span id="pCycle">1</span> / ${ex.cycles} · <span id="pElapsed">00:00</span></div>
+      <div class="p-progress"><i id="pBar" style="width:0%"></i></div>
+    </div>
+    <div class="p-controls">
+      <button class="pbtn" id="pSkip" aria-label="Пропустить фазу" style="width:50px;height:50px;border-radius:50%">${ic('skip', 18)}</button>
+      <button class="round-btn" id="pPause" aria-label="Пауза">${ic('pause', 26)}</button>
+      <span style="width:50px;height:50px"></span>
+    </div>
+    <button class="p-sos" id="pSos">${ic('alert', 15)} Мне плохо</button>
+  </div>
+  ${finishMarkup()}
+  </div>`;
+}
+
+function finishMarkup() {
+  return `<div class="finish" id="pFinish"><div class="finish-card">
+    <div class="eyebrow" style="color:rgba(234,250,246,.5)">Готово</div>
+    <h2>Сессия завершена</h2>
+    <p>Отметьте, как прошло: это помогает точнее подбирать нагрузку.</p>
+    <div class="finish-stats">
+      <div class="finish-stat"><small>Время</small><b id="fsDur">0:00</b></div>
+      <div class="finish-stat"><small id="fsCyclesLabel">Циклы</small><b id="fsCycles">0</b></div>
+    </div>
+    <div class="field">
+      <div class="field-head"><label for="p-rpe">Насколько тяжело?</label><span class="out" id="rpeOut">5/10</span></div>
+      <input type="range" id="p-rpe" min="1" max="10" step="1" value="5">
+    </div>
+    <div class="field">
+      <div class="field-head"><label>Как дышится сейчас?</label></div>
+      <div class="mood-pick" id="pMood">
+        ${MOODS.map((m, i) => `<button class="${i === 2 ? 'on' : ''}" data-mood="${i + 1}" aria-label="${m} — настроение ${i + 1} из 5">${m}</button>`).join('')}
+      </div>
+    </div>
+    <button class="btn primary block" id="pSave">Сохранить тренировку</button>
+    <button class="btn ghost block" id="pDiscard" style="background:transparent;color:rgba(234,250,246,.55);box-shadow:none">Выйти без сохранения</button>
+  </div></div>`;
+}
+
+function openPlayer(id) {
+  const ex = EX.find(e => e.id === id);
+  if (!ex) return;
+  closeSheet();
+  stopPlayer(true);
+  document.body.classList.add('no-scroll', 'player-open');
+
+  if (ex.game) { openGame(ex); return; }
+
+  ui.player = {
+    ex, phase: 0, cycle: 1, remaining: ex.phases[0].s, paused: false,
+    elapsed: 0, total: ex.phases.reduce((a, p) => a + p.s, 0) * ex.cycles,
+    tts: db.settings.tts, vib: db.settings.vib, finishing: false, game: false
+  };
+  $('#player-root').innerHTML = playerHTML(ex);
+  bindPlayer();
+  lockScreen();
+  cuePhase(true);
+  updatePlayer();
+  ui.lastTs = 0;
+  cancelAnimationFrame(ui.raf);
+  ui.raf = requestAnimationFrame(playerTick);
+}
+
+function bindPlayer() {
+  $('#pClose')?.addEventListener('click', requestClosePlayer);
+  $('#pPause')?.addEventListener('click', togglePause);
+  $('#pSkip')?.addEventListener('click', () => nextPhase(true));
+  $('#pSound')?.addEventListener('click', toggleSound);
+  $('#pSos')?.addEventListener('click', openSOS);
+  $('#pSave')?.addEventListener('click', saveSession);
+  $('#pDiscard')?.addEventListener('click', () => stopPlayer(true));
+  $('#p-rpe')?.addEventListener('input', e => {
+    const out = $('#rpeOut'); if (out) out.textContent = `${e.target.value}/10`;
+  });
+  $('#pMood')?.addEventListener('click', e => {
+    const b = e.target.closest('[data-mood]'); if (!b) return;
+    $$('#pMood [data-mood]').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+  });
+  document.addEventListener('contextmenu', preventCtx, { once: true });
+}
+function preventCtx(e) { if (e.target.closest('.hold-btn')) e.preventDefault(); }
+
+function cuePhase(initial) {
+  const p = ui.player;
+  if (!p || p.game) return;
+  const ph = p.ex.phases[p.phase];
+  $('#pLabel').textContent = ph.l;
+  $('#pTip').textContent = ph.tip || '';
+  $('#pCycle').textContent = Math.min(p.cycle, p.ex.cycles);
+  const ring = $('#ringProgress');
+  if (ring) ring.style.stroke = phaseColor(ph.l);
+  if (p.tts) speak(ph.l);
+  if (p.vib) vibrate(phasePattern(ph.l));
+}
+
+function updatePlayer() {
+  const p = ui.player;
+  if (!p || p.game) return;
+  const ph = p.ex.phases[p.phase];
+  const frac = clamp(p.remaining / ph.s, 0, 1);
+  const ring = $('#ringProgress');
+  if (ring) ring.setAttribute('stroke-dashoffset', (RING_C * (1 - frac)).toFixed(1));
+  const count = $('#pCount'); if (count) count.textContent = Math.ceil(Math.max(0, p.remaining));
+  const el = $('#pElapsed'); if (el) el.textContent = fmtDur(p.elapsed);
+  const bar = $('#pBar'); if (bar) bar.style.width = clamp(p.elapsed / p.total * 100, 0, 100).toFixed(1) + '%';
+}
+
+function playerTick(ts) {
+  const p = ui.player;
+  if (!p || p.game) return;
+  if (!ui.lastTs) ui.lastTs = ts;
+  let dt = (ts - ui.lastTs) / 1000;
+  ui.lastTs = ts;
+  if (dt > 0.75) dt = 0.75;
+  if (!p.paused && !p.finishing) {
+    p.remaining -= dt;
+    p.elapsed += dt;
+    let guard = 0;
+    while (p.remaining <= 0 && !p.finishing && guard++ < 10) {
+      nextPhase(false, -p.remaining);
+    }
+    if (!p.finishing) updatePlayer();
+  }
+  ui.raf = requestAnimationFrame(playerTick);
+}
+
+function nextPhase(manual, overshoot = 0) {
+  const p = ui.player;
+  if (!p || p.game || p.finishing) return;
+  p.phase++;
+  if (p.phase >= p.ex.phases.length) {
+    p.phase = 0;
+    p.cycle++;
+    if (p.cycle > p.ex.cycles) { finishPlayer(); return; }
+  }
+  p.remaining = p.ex.phases[p.phase].s;
+  if (!manual && overshoot > 0) p.remaining = Math.max(0.05, p.remaining - overshoot);
+  cuePhase();
+  updatePlayer();
+}
+
+function togglePause() {
+  const p = ui.player;
+  if (!p || p.finishing) return;
+  p.paused = !p.paused;
+  const b = $('#pPause');
+  if (b) b.innerHTML = p.paused ? ic('play', 26) : ic('pause', 26);
+  if (b) b.setAttribute('aria-label', p.paused ? 'Продолжить' : 'Пауза');
+  if (p.paused) { try { speechSynthesis.cancel(); } catch (e) {} }
+  else { ui.lastTs = 0; cuePhase(); }
+}
+
+function toggleSound() {
+  const p = ui.player;
+  if (!p) return;
+  p.tts = !p.tts;
+  const b = $('#pSound');
+  if (b) b.classList.toggle('off', !p.tts);
+  if (!p.tts) { try { speechSynthesis.cancel(); } catch (e) {} }
+  else speak(p.ex.phases[p.phase].l);
+}
+
+function finishPlayer() {
+  const p = ui.player;
+  if (!p) return;
+  p.finishing = true;
+  p.paused = true;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  const dur = $('#fsDur'); if (dur) dur.textContent = fmtDur(p.elapsed);
+  const cyc = $('#fsCycles'); if (cyc) cyc.textContent = Math.min(p.cycle, p.ex.cycles);
+  const lbl = $('#fsCyclesLabel'); if (lbl) lbl.textContent = 'Циклы';
+  $('#pFinish')?.classList.add('show');
+  vibrate([50, 60, 120]);
+  unlockScreen();
+}
+
+function saveSession() {
+  const p = ui.player;
+  if (!p) return;
+  const rpe = Number($('#p-rpe')?.value || 5);
+  const mood = Number($('#pMood .on')?.dataset.mood || 3);
+  db.sessions.push({
+    id: uid(), exerciseId: p.ex.id, date: todayKey(), ts: Date.now(),
+    duration: Math.max(10, Math.round(p.elapsed)), rpe, mood
+  });
+  db.demo = false;
+  save();
+  stopPlayer(true);
+  toast('Тренировка сохранена');
+  ui.view = 'calendar';
+  render();
+  window.scrollTo(0, 0);
+}
+
+function requestClosePlayer() {
+  const p = ui.player;
+  if (!p) return;
+  if (p.finishing || p.elapsed < 3 || p.game) { stopPlayer(true); return; }
+  p.paused = true;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  openConfirm('Завершить тренировку?', 'Прогресс этой сессии не сохранится.', 'Выйти', () => stopPlayer(true), 'Продолжить');
+}
+
+function stopPlayer(silent) {
+  cancelAnimationFrame(ui.raf);
+  ui.raf = 0;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  unlockScreen();
+  $('#player-root').innerHTML = '';
+  ui.player = null;
+  ui.game = null;
+  ui.lastTs = 0;
+  document.body.classList.remove('player-open');
+  syncLock();
+}
+
+function openSOS() {
+  const p = ui.player;
+  if (p && !p.game) {
+    p.paused = true;
+    const b = $('#pPause'); if (b) b.innerHTML = ic('play', 26);
+    try { speechSynthesis.cancel(); } catch (e) {}
+  }
+  openSheet(`
+    <div class="sheet-head"><div><div class="eyebrow" style="color:var(--danger)">Безопасность</div><h2>Если стало плохо</h2></div>
+      <button class="icon-btn" data-close-sheet aria-label="Закрыть">${ic('x', 18)}</button></div>
+    <div class="card">
+      <p class="detail-p" style="margin-top:0"><b>1.</b> Остановитесь и сядьте с опорой. Расстегните тесную одежду.</p>
+      <p class="detail-p"><b>2.</b> Дышите спокойно, выдох длиннее вдоха. Не пытайтесь дышать глубоко через силу.</p>
+      <p class="detail-p"><b>3.</b> Если есть назначенный спасательный ингалятор — используйте его по инструкции врача.</p>
+      <p class="detail-p"><b>4.</b> Если тяжело дышать, боль в груди или состояние ухудшается — звоните в скорую.</p>
+      <div class="hero-actions">
+        <a class="btn danger" href="tel:103">${ic('phone', 17)} Позвонить 103</a>
+        <button class="btn ghost" data-close-sheet>Продолжить</button>
+      </div>
+      <p class="field-note">Тренировка поставлена на паузу. Продолжайте только если почувствовали себя лучше.</p>
+    </div>
+  `);
+}
+
+/* ---------- game ---------- */
+function gameHTML(ex) {
+  return `<div class="player"><div class="player-inner">
+    <div class="p-top">
+      <button class="pbtn" id="pClose" aria-label="Закрыть игру">${ic('x', 19)}</button>
+      <div class="p-title"><b>${esc(ex.title)}</b><small>Игра · длинный выдох</small></div>
+      <span style="width:42px"></span>
+    </div>
+    <div class="game-stage">
+      <div class="game-rounds" id="gRounds"><i></i><i></i><i></i></div>
+      <div class="candle-wrap">
+        <div class="flame" id="flame"></div>
+        <div class="wick"></div>
+        <div class="wax"></div>
+      </div>
+      <div class="game-tip" id="gTip">Нажмите и удерживайте кнопку — выдыхайте ровной струёй, как на свечу.</div>
+      <div class="game-meter"><i id="gMeter"></i></div>
+      <button class="hold-btn" id="gHold">Держите и выдыхайте</button>
+      <div class="p-meta">Свеча <span id="gRound">1</span> из 3 · <span id="gTime">0:00</span></div>
+    </div>
+    <button class="p-sos" id="pSos">${ic('alert', 15)} Мне плохо</button>
+  </div>
+  ${finishMarkup()}
+  </div>`;
+}
+
+function openGame(ex) {
+  ui.player = {
+    ex, game: true, round: 1, hold: 0, target: 4, holding: false,
+    elapsed: 0, paused: false, tts: false, vib: db.settings.vib, finishing: false
+  };
+  ui.game = ui.player;
+  $('#player-root').innerHTML = gameHTML(ex);
+  bindPlayer();
+  $('#gHold').addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (ui.game && !ui.game.finishing) ui.game.holding = true;
+  });
+  const release = () => { if (ui.game) ui.game.holding = false; };
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('#gHold').addEventListener(ev, release));
+  $('#gHold').addEventListener('contextmenu', e => e.preventDefault());
+  lockScreen();
+  ui.lastTs = 0;
+  cancelAnimationFrame(ui.raf);
+  ui.raf = requestAnimationFrame(gameTick);
+}
+
+function gameTick(ts) {
+  const g = ui.game;
+  if (!g || g.finishing) return;
+  if (!ui.lastTs) ui.lastTs = ts;
+  let dt = (ts - ui.lastTs) / 1000;
+  ui.lastTs = ts;
+  if (dt > 0.2) dt = 0.2;
+  g.elapsed += dt;
+  if (g.holding) {
+    g.hold = Math.min(g.target, g.hold + dt);
+    if (g.hold >= g.target) {
+      g.holding = false;
+      g.round++;
+      vibrate([30, 50, 30, 50, 120]);
+      if (g.round > 3) { finishGame(); return; }
+      g.hold = 0;
+      const flame = $('#flame');
+      if (flame) flame.classList.add('out');
+      setTimeout(() => {
+        if (!ui.game) return;
+        const f = $('#flame'); if (f) f.classList.remove('out');
+      }, 260);
+    }
+  } else {
+    g.hold = Math.max(0, g.hold - dt * 0.9);
+  }
+  const k = g.hold / g.target;
+  const flame = $('#flame');
+  if (flame) {
+    flame.style.transform = `rotate(${(k * 18).toFixed(1)}deg) skewX(${(k * 10).toFixed(1)}deg) scaleY(${(1 - k * 0.3).toFixed(2)}) scaleX(${(1 - k * 0.18).toFixed(2)})`;
+    flame.style.opacity = String(1 - k * 0.85);
+  }
+  const meter = $('#gMeter'); if (meter) meter.style.width = (k * 100).toFixed(0) + '%';
+  const tip = $('#gTip');
+  if (tip) tip.textContent = k > 0.05
+    ? (k < 0.85 ? `Ещё ${Math.ceil(g.target - g.hold)} секунды — держите ровно` : 'Почти получилось…')
+    : 'Нажмите и удерживайте кнопку — выдыхайте ровной струёй.';
+  const r = $('#gRound'); if (r) r.textContent = Math.min(g.round, 3);
+  $$('#gRounds i').forEach((el, i) => el.classList.toggle('done', i < g.round - 1));
+  const t = $('#gTime'); if (t) t.textContent = fmtDur(g.elapsed);
+  ui.raf = requestAnimationFrame(gameTick);
+}
+
+function finishGame() {
+  const g = ui.game;
+  if (!g) return;
+  g.finishing = true;
+  g.holding = false;
+  const dur = $('#fsDur'); if (dur) dur.textContent = fmtDur(g.elapsed);
+  const cyc = $('#fsCycles'); if (cyc) cyc.textContent = '3';
+  const lbl = $('#fsCyclesLabel'); if (lbl) lbl.textContent = 'Свечи';
+  $('#pFinish')?.classList.add('show');
+  unlockScreen();
+  vibrate([60, 70, 60, 70, 160]);
+}
+
+/* ---------- routing ---------- */
+function showView(name) {
+  ui.view = name;
+  if (name === 'diary') ui.diaryDate = todayKey();
+  render();
+  window.scrollTo(0, 0);
+}
+
+function render() {
+  if (ui.view === 'calendar') renderCalendar();
+  else if (ui.view === 'library') renderLibrary();
+  else if (ui.view === 'diary') renderDiary();
+  else if (ui.view === 'analytics') renderAnalytics();
+  else if (ui.view === 'profile') renderProfile();
+  else renderCalendar();
+
+  $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.nav === ui.view));
+  const av = $('#avatarBtn');
+  if (av) {
+    av.textContent = initials(db.profile.name);
+    av.setAttribute('aria-label', 'Профиль: ' + db.profile.name);
+  }
+}
+
+/* ---------- notifications ---------- */
+async function askNotify() {
+  if (!('Notification' in window)) return false;
+  if (Notification.permission === 'granted') return true;
+  if (Notification.permission === 'denied') { toast('Уведомления запрещены в настройках браузера'); return false; }
+  try {
+    const p = await Notification.requestPermission();
+    if (p !== 'granted') toast('Без разрешения напоминание не покажется');
+    return p === 'granted';
+  } catch (e) { return false; }
+}
+
+function notify(title, body) {
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+      navigator.serviceWorker.ready.then(reg => reg.showNotification(title, {
+        body, icon: './icon-192.png', badge: './icon-192.png', tag: 'breathflow-checkin'
+      })).catch(() => { try { new Notification(title, { body }); } catch (e) {} });
+    } else {
+      new Notification(title, { body });
+    }
+    return true;
+  } catch (e) { return false; }
+}
+
+function checkReminder() {
+  if (!db.settings.reminders) return;
+  const now = new Date();
+  const [h, m] = (db.settings.time || '09:00').split(':').map(Number);
+  const due = now.getHours() * 60 + now.getMinutes() >= h * 60 + m;
+  const t = todayKey();
+  if (due && !db.diary[t] && now.getHours() >= 8 && now.getHours() < 22 && ui.lastNotified !== t) {
+    if (notify('Дыши Свободно', 'Как дышится сегодня? Чек-ин займёт минуту.')) {
+      ui.lastNotified = t;
+    }
+  }
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act],[data-day],[data-nav],[data-start],[data-ex],[data-filter-type],[data-filter-level],[data-range],[data-calmode],[data-cal],[data-today],[data-mood],[data-chip],[data-close-sheet],[data-close-modal]');
+  if (!t) return;
+  const d = t.dataset;
+
+  if ('closeSheet' in d) { closeSheet(); return; }
+  if ('closeModal' in d) { closeModal(); return; }
+
+  if (d.day) { openDay(d.day); return; }
+
+  if (d.nav) {
+    e.preventDefault();
+    if (d.nav === 'breathe') {
+      const rec = getRecommendation();
+      openPlayer(rec.exercise?.id || '478');
+      return;
+    }
+    showView(d.nav);
+    return;
+  }
+
+  if (d.start) { openPlayer(d.start); return; }
+  if (d.ex) { openExercise(d.ex); return; }
+  if (d.filterType !== undefined) { ui.libType = d.filterType; renderLibrary(); return; }
+  if (d.filterLevel !== undefined) { ui.libLevel = Number(d.filterLevel); renderLibrary(); return; }
+  if (d.range) { ui.range = Number(d.range); renderAnalytics(); return; }
+  if (d.calmode) { ui.calMode = d.calmode; renderCalendar(); return; }
+  if (d.cal) {
+    if (ui.calMode === 'week') ui.calAnchor = addDays(ui.calAnchor, Number(d.cal) * 7);
+    else ui.calAnchor = new Date(ui.calAnchor.getFullYear(), ui.calAnchor.getMonth() + Number(d.cal), 1);
+    renderCalendar(); return;
+  }
+  if ('today' in d) { ui.calAnchor = new Date(); renderCalendar(); return; }
+
+  if (d.mood) {
+    const row = t.parentElement;
+    $$('[data-mood]', row).forEach(x => x.classList.remove('on'));
+    t.classList.add('on');
+    return;
+  }
+
+  if (d.chip) {
+    if (!t.disabled) t.classList.toggle('on');
+    return;
+  }
+
+  const act = d.act;
+  if (!act) return;
+
+  if (act === 'go-checkin') { ui.diaryDate = todayKey(); showView('diary'); return; }
+  if (act === 'checkin-day') { closeSheet(); ui.diaryDate = d.date; ui.view = 'diary'; render(); window.scrollTo(0, 0); return; }
+  if (act === 'toggle-rest') {
+    if (db.restDays[d.date]) delete db.restDays[d.date]; else db.restDays[d.date] = true;
+    save(); closeSheet(); render(); return;
+  }
+  if (act === 'save-diary') { saveDiary(); return; }
+  if (act === 'share') { openShare(); return; }
+  if (act === 'save-profile') {
+    const name = ($('#p-name')?.value || '').trim().slice(0, 40) || 'Пользователь';
+    const pef = Number($('#p-pef')?.value);
+    if (!Number.isFinite(pef) || pef < 100 || pef > 800) { toast('Пикфлоу должен быть от 100 до 800 л/мин'); return; }
+    db.profile = { name, pef: Math.round(pef) };
+    save(); renderProfile(); toast('Профиль сохранён'); return;
+  }
+  if (act === 'reminders') { openReminders(); return; }
+  if (act === 'install-help') { openInstall(); return; }
+  if (act === 'open-settings') { openSettings(); return; }
+  if (act === 'test-notif') { doTestNotify(); return; }
+  if (act === 'export-json') { exportJSON(); return; }
+  if (act === 'import-json') { $('#importFile')?.click(); return; }
+  if (act === 'export-csv') { exportCSV(); return; }
+  if (act === 'copy-report') { copyReport(); return; }
+  if (act === 'clear-demo') {
+    openConfirm('Очистить демо-данные?', 'Примеры дневника и тренировок будут удалены. Ваш профиль останется.', 'Очистить', () => {
+      db.diary = {}; db.sessions = []; db.restDays = {}; db.demo = false;
+      save(); ui.view = 'calendar'; render(); toast('Демо-данные очищены');
+    }, 'Отмена', true);
+    return;
+  }
+  if (act === 'reset-all') {
+    openConfirm('Удалить все данные?', 'Дневник, тренировки и настройки будут удалены с этого устройства без возможности восстановления.', 'Удалить', () => {
+      try { localStorage.removeItem(LS_KEY); } catch (e) {}
+      location.reload();
+    }, 'Отмена', true);
+    return;
+  }
+});
+
+document.addEventListener('input', e => {
+  const id = e.target.id;
+  if (id === 'f-borg') {
+    const v = Number(e.target.value);
+    const out = $('#borgOut'); if (out) out.textContent = `${v}/10 · ${BORG_LABEL(v)}`;
+  }
+  if (id === 'f-pef') {
+    const v = Number(e.target.value);
+    const pb = db.profile.pef || 480;
+    const out = $('#pefPct');
+    if (out) out.textContent = v ? Math.round(v / pb * 100) + '%' : '—';
+  }
+  if (id === 'p-rpe') {
+    const out = $('#rpeOut'); if (out) out.textContent = `${e.target.value}/10`;
+  }
+  if (id === 'libSearch') {
+    ui.libQuery = e.target.value;
+    renderLibrary();
+    const el = $('#libSearch');
+    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  }
+  if (id === 's-tts') { db.settings.tts = e.target.checked; save(); }
+  if (id === 's-vib') { db.settings.vib = e.target.checked; save(); }
+  if (id === 'r-time') { db.settings.time = e.target.value || '09:00'; save(); }
+});
+
+document.addEventListener('change', async e => {
+  const id = e.target.id;
+  if (id === 'importFile') {
+    importJSON(e.target.files && e.target.files[0]);
+    e.target.value = '';
+    return;
+  }
+  if (id === 'r-on') {
+    if (e.target.checked) {
+      const ok = await askNotify();
+      db.settings.reminders = ok;
+      if (!ok) e.target.checked = false;
+      else toast('Напоминание включено');
+    } else {
+      db.settings.reminders = false;
+    }
+    save();
+  }
+  if (id === 'r-time') { db.settings.time = e.target.value || '09:00'; save(); }
+});
+
+async function doTestNotify() {
+  const ok = await askNotify();
+  if (!ok) { toast('Разрешение на уведомления не выдано'); return; }
+  const shown = notify('Дыши Свободно', 'Это тестовое напоминание. Чек-ин займёт минуту.');
+  toast(shown ? 'Уведомление отправлено' : 'Браузер не показал уведомление');
+}
+
+/* ---------- import ---------- */
+function importJSON(file) {
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { toast('Файл слишком большой'); return; }
+  const reader = new FileReader();
+  reader.onerror = () => toast('Не удалось прочитать файл');
+  reader.onload = () => {
+    let data;
+    try {
+      const raw = JSON.parse(String(reader.result));
+      data = raw && raw.data && typeof raw.data === 'object' ? raw.data : raw;
+    } catch (e) { toast('Это не файл резервной копии'); return; }
+    if (!data || typeof data !== 'object' || (!data.diary && !data.sessions)) {
+      toast('Это не файл резервной копии'); return;
+    }
+    const days = Object.keys(data.diary || {}).length;
+    const sess = (data.sessions || []).length;
+    openConfirm(
+      'Восстановить данные?',
+      `В копии ${days} ${plural(days, 'день', 'дня', 'дней')} дневника и ${sess} ${plural(sess, 'тренировка', 'тренировки', 'тренировок')}. Текущие записи на этом устройстве будут заменены.`,
+      'Восстановить',
+      () => {
+        db = {
+          version: db.version,
+          profile: { ...db.profile, ...(data.profile || {}) },
+          settings: { ...db.settings, ...(data.settings || {}) },
+          diary: data.diary || {},
+          sessions: Array.isArray(data.sessions) ? data.sessions : [],
+          restDays: data.restDays || {},
+          demo: false
+        };
+        save();
+        ui.view = 'calendar';
+        ui.calAnchor = new Date();
+        render();
+        window.scrollTo(0, 0);
+        toast('Данные восстановлены');
+      },
+      'Отмена',
+      true
+    );
+  };
+  reader.readAsText(file);
+}
+
+function plural(n, one, few, many) {
+  const a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return many;
+  if (b > 1 && b < 5) return few;
+  if (b === 1) return one;
+  return many;
+}
+
+/* ---------- init ---------- */
+function applyHash() {
+  const h = location.hash.replace('#', '');
+  if (['calendar', 'library', 'diary', 'analytics'].includes(h)) {
+    ui.view = h;
+    if (h === 'diary') ui.diaryDate = todayKey();
+    render();
+    window.scrollTo(0, 0);
+  } else if (h === 'profile') {
+    showView('profile');
+  } else if (h === 'breathe') {
+    setTimeout(() => {
+      const rec = getRecommendation();
+      openPlayer(rec.exercise?.id || '478');
+    }, 350);
+  } else {
+    render();
+  }
+}
+
+function init() {
+  $('#avatarBtn')?.addEventListener('click', () => showView('profile'));
+  $('#bellBtn')?.addEventListener('click', openReminders);
+  document.addEventListener('visibilitychange', () => {
+    ui.lastTs = 0;
+    if (document.hidden) { try { speechSynthesis.cancel(); } catch (e) {} }
+  });
+  applyHash();
+  window.addEventListener('hashchange', applyHash);
+  checkReminder();
+  setInterval(checkReminder, 30000);
+
+  if (location.protocol.startsWith('http')) {
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = './manifest.webmanifest';
+    document.head.appendChild(link);
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  }
+}
+
+init();
+</script>
+</body>
+</html>
